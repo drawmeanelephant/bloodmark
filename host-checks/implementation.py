@@ -14,7 +14,7 @@ import tarfile
 import tempfile
 
 
-HOST_REV = "a0b7828792efb17193b918c9a0300c16e37eb83b"
+HOST_REV = "cc1cc62e064c37e54522e62a85b403d6724ca409"
 ZIG_REV = "b19bccc3b3acb8be20692d6c7c32750affc982be"
 RUNNER_REV = "643ac976799cb9a1086f6725368b762c82aa4ac6"
 RUNNER_SHA256 = "92befb452f083cb8358d8db40cd5764750e1a983589ce2550ef9e161e170fa6a"
@@ -35,26 +35,15 @@ def export(repo: Path, revision: str, destination: Path) -> None:
     archive.unlink()
 
 
-def overlay_mark_files(source: Path, destination: Path) -> list[Path]:
-    files = sorted(source.glob(MARK_FILES))
+def overlay_mark_files(source: Path, destination: Path) -> None:
+    files = sorted(path for path in source.glob(MARK_FILES) if path.is_file() and not path.is_symlink())
     if not files:
-        raise SystemExit(f"No {MARK_FILES} files found in {source}")
-    target_dir = destination / "packages/core"
-    target_dir.mkdir(parents=True, exist_ok=True)
-    copied = []
-    for path in files:
-        if not path.is_file():
-            continue
-        target = target_dir / path.name
-        if target.exists():
-            print(f"Skip existing pinned file: {target}")
-            continue
-        shutil.copy2(path, target)
-        copied.append(target)
-        print(f"Overlay: {path} -> {target}")
-    if not copied:
         raise SystemExit(f"No regular {MARK_FILES} files found in {source}")
-    return copied
+    target_dir = destination / "packages/core"
+    for path in target_dir.glob(MARK_FILES):
+        path.unlink()
+    for path in files:
+        shutil.copy2(path, target_dir / path.name)
 
 
 def install_goldens(destination: Path) -> None:
@@ -101,16 +90,20 @@ def run_parity(root: Path, host: Path, binary: Path, blood: str, env: dict[str, 
     ], cwd=root, env=env, check=True)
 
 
-def install_probe(source: Path) -> None:
+def install_probe(source: Path, markdown: bool) -> None:
     """Add inspection entry points only to the isolated build."""
-    for name in ("parser-probe", "structured-probe"):
+    probes = ["parser-probe", "structured-probe"]
+    if markdown:
+        probes.append("markdown-probe")
+    for name in probes:
         shutil.copytree(Path(__file__).parent / name, source / "packages" / name)
     workspace = source / "workspace.blood"
     config = workspace.read_text()
     old = 'members: ["packages/core", "packages/cli"]'
     if config.count(old) != 1:
         raise SystemExit("Unexpected pinned workspace layout")
-    workspace.write_text(config.replace(old, old[:-1] + ', "packages/parser-probe", "packages/structured-probe"]'))
+    members = "".join(f', "packages/{name}"' for name in probes)
+    workspace.write_text(config.replace(old, old[:-1] + members + "]"))
 
 
 def check_parser(source, blood, env, binary, destination):
@@ -133,6 +126,8 @@ def main() -> int:
     parser.add_argument("--parity", action="store_true", help="also run the pinned --m2 Zig comparison")
     parser.add_argument("--parser-out", type=Path, help="save the tested parser executable at a new path")
     parser.add_argument("--structured-out", type=Path, help="save the tested page inspector at a new path")
+    parser.add_argument("--local-mark", action="store_true", help="replace pinned Blood Mark sources with working files")
+    parser.add_argument("--markdown-out", type=Path, help="build the Markdown corpus probe at a new path")
     args = parser.parse_args()
 
     host = Path(os.environ.get("BORIS_BLOOD_REPO", Path.home() / "dev/boris-blood")).expanduser().resolve()
@@ -147,9 +142,11 @@ def main() -> int:
                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL).returncode != 0:
             raise SystemExit(f"Pinned commit {HOST_REV} not found in {host}")
         export(host, HOST_REV, source)
-        overlay_mark_files(mark_source, source)
+        if args.local_mark:
+            print(f"Using local Blood Mark sources from {mark_source}", flush=True)
+            overlay_mark_files(mark_source, source)
         install_goldens(source)
-        install_probe(source)
+        install_probe(source, args.markdown_out is not None)
 
         tool_env = dict(os.environ, BLOOD_TOOLCHAIN="local")
         version = subprocess.check_output([blood, "--version"], text=True, env=tool_env).strip()
@@ -184,6 +181,10 @@ def main() -> int:
         command([blood, "build", "markpage.main", "-o", page], cwd=source, env=env, check=True)
         command([sys.executable, "-B", Path(__file__).with_name("check_structured.py"), page], check=True)
         save_binary(page, args.structured_out)
+        if args.markdown_out:
+            markdown = root / "out/markmd"
+            command([blood, "build", "markmd.main", "-o", markdown], cwd=source, env=env, check=True)
+            save_binary(markdown, args.markdown_out)
         if args.parity:
             run_parity(root, host, output, blood, env)
     return 0

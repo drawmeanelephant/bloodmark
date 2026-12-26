@@ -1,0 +1,35 @@
+[
+  {
+    "name": "literal-and-entity",
+    "source": "A &amp; B",
+    "status": "accept",
+    "inline": [{"kind":"text","text":"A & B"}],
+    "html": "A &amp; B"
+  },
+  {
+    "name": "code-span",
+    "source": "`<x>`",
+    "status": "accept",
+    "inline": [{"kind":"code","text":"<x>"}],
+    "html": "<code>&lt;x&gt;</code>"
+  },
+  {
+    "name": "emphasis",
+    "source": "*soft*",
+    "status": "accept",
+    "inline": [{"kind":"emph","children":[{"kind":"text","text":"soft"}]}],
+    "html": "<em>soft</em>"
+  },
+  {
+    "name": "strong",
+    "source": "**firm**",
+    "status": "accept",
+    "inline": [{"kind":"strong","children":[{"kind":"text","text":"firm"}]}],
+    "html": "<strong>firm</strong>"
+  },
+  {"name":"line-ending","source":"one\ntwo","status":"reject","error":"InlineMarkdown forbids line endings"},
+  {"name":"raw-html","source":"<b>unsafe</b>","status":"reject","error":"InlineMarkdown forbids raw HTML"},
+  {"name":"link","source":"[label](https://example.test/)","status":"reject","error":"InlineMarkdown forbids links"},
+  {"name":"image","source":"![alt](asset:image.png)","status":"reject","error":"InlineMarkdown forbids images"},
+  {"name":"unresolved-reference","source":"[label][missing]","status":"reject","error":"InlineMarkdown forbids complete unresolved reference links"}
+]

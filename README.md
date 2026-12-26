@@ -31,7 +31,9 @@ The [isolated Blood gate](host-checks/README.md) runs the host test suite and bu
 
 ## Native Blood implementation
 
-The syntax parser, root metadata checks and first typed IR slice live in the Boris Blood host under `packages/core/bloodmark*.blood`. Run `python3 host-checks/implementation.py --parity` with the local host repositories and toolchains described in the [implementation guide](host-checks/IMPLEMENTATION.md). This builds the current core files against the pinned host and runs the typed fixture tests, all 34 syntax fixtures and the black-box parser tests before legacy comparison.
+The syntax parser, root metadata checks and first typed IR slice live in the [Boris Blood host](https://github.com/drawmeanelephant/boris-blood/tree/cc1cc62e064c37e54522e62a85b403d6724ca409/packages/core) under `packages/core/bloodmark*.blood`. Run `python3 host-checks/implementation.py --parity` with the local host repositories and toolchains described in the [implementation guide](host-checks/IMPLEMENTATION.md). This builds the pinned implementation and runs the typed fixture tests, all 34 syntax fixtures and the black-box parser tests before legacy comparison.
+
+The [Markdown probe](host-checks/IMPLEMENTATION.md#markdown-engine-measurements) exercises the host library directly. The [inline fixtures](inline-contract/README.md) cover the separate page compiler integration tracked in [issue #1](https://github.com/drawmeanelephant/bloodmark/issues/1).
 
 To compile a structured page and inspect its HTML, body, provenance, dependencies and source registry, follow the [single-page example](host-checks/IMPLEMENTATION.md#single-page-structured-inspection). The example leaves the publication tree untouched.
 
