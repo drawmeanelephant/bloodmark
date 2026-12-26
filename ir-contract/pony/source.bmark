@@ -1,0 +1,9 @@
+const DOCUMENT: Document = Document {
+  id: "tail", title: "Tail", needs: [],
+  body: [
+    Heading { level: 1, id: "tail", text: "Tail" },
+    Pony {},
+    Paragraph { content: [Text { text: "After" }, Note { id: "aside" }] },
+    Footnote { id: "aside", text: "A note." },
+  ],
+}

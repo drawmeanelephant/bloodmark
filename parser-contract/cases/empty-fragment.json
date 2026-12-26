@@ -1,0 +1,1 @@
+{"source":"const FRAGMENT: Fragment = Fragment {}","expect":{"root":"FRAGMENT","value":{"kind":"record","name":"Fragment","span":[27,38],"fields":[]}}}

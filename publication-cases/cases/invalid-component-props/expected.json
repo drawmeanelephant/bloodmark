@@ -1,0 +1,13 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 175,
+      "end": 183,
+      "message": "Callout kind must be note, tip, info, warning, or danger",
+      "span_text": "\"urgent\""
+    }
+  ]
+}

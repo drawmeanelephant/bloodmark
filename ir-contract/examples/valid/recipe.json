@@ -1,0 +1,24 @@
+{
+  "format": "bloodmark-body/1",
+  "page": "hello",
+  "blocks": [
+    {
+      "kind": "recipe",
+      "blocks": [],
+      "ingredients": [
+        {
+          "name": "salt",
+          "quantity": {
+            "amount": "1",
+            "unit": "tsp"
+          },
+          "preparation": "",
+          "recipe_ref": ""
+        }
+      ],
+      "cookware": [],
+      "timers": []
+    }
+  ],
+  "endnotes": []
+}

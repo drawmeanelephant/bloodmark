@@ -1,0 +1,1 @@
+const DOCUMENT: Document = Document { id: "journal/need", title: "Need", needs: ["include:includes/outer.bmark"], body: [Heading { level: 1, id: "need", text: "Need" }, Include { path: "includes/outer.bmark" }] }

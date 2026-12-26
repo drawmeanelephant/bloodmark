@@ -1,0 +1,13 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 194,
+      "end": 248,
+      "message": "Slider items must contain 2 through 20 slides",
+      "span_text": "[Slide { src: \"asset:a.png\", alt: \"A\", caption: \"A\" }]"
+    }
+  ]
+}

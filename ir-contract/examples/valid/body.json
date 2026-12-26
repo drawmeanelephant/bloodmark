@@ -1,0 +1,48 @@
+{
+  "format": "bloodmark-body/1",
+  "page": "hello",
+  "blocks": [
+    {
+      "kind": "heading",
+      "level": 1,
+      "id": "hello",
+      "children": [
+        {
+          "kind": "text",
+          "text": "Hello"
+        }
+      ]
+    },
+    {
+      "kind": "paragraph",
+      "children": [
+        {
+          "kind": "text",
+          "text": "See note."
+        },
+        {
+          "kind": "endnote_ref",
+          "number": 1,
+          "occurrence": 1
+        }
+      ]
+    },
+    {
+      "kind": "pony"
+    }
+  ],
+  "endnotes": [
+    {
+      "number": 1,
+      "kind": "footnote",
+      "id": "note",
+      "children": [
+        {
+          "kind": "text",
+          "text": "A note."
+        }
+      ],
+      "occurrences": 1
+    }
+  ]
+}

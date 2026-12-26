@@ -1,0 +1,11 @@
+{
+  "format": "bloodmark-sources/1",
+  "sources": [
+    {
+      "id": "book",
+      "title": "Book",
+      "author": "Author",
+      "url": "https://example.com/"
+    }
+  ]
+}

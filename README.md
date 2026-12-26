@@ -1,5 +1,38 @@
 <img src="assets/icon.svg" width="64" height="64" alt="">
 
-# bloodmark
+# Blood Mark
 
-Created in [T3 Code](https://t3.codes).
+Blood Mark describes publication pages using a closed, data-only subset of Blood syntax. This repository contains the [candidate specification](SPEC.md), [workplan](WORKPLAN.md) and shared test data for the Blood and Zig Boris implementations. Neither compiler is included here.
+
+## Verify the contracts
+
+Use Python 3.11 or newer, Node with Playwright and a local Chrome or Chromium executable. The browser test defaults to Google Chrome on macOS. Set `CHROME_PATH` for other installations. From the project root run
+
+```sh
+python3 -m venv /tmp/bloodmark-checks
+/tmp/bloodmark-checks/bin/python -m pip install -r ir-contract/requirements.txt
+npm install --prefix /tmp/bloodmark-checks --no-save playwright@1.66.1
+NODE_PATH=/tmp/bloodmark-checks/node_modules /tmp/bloodmark-checks/bin/python verify.py
+```
+
+The checks cover [parser fixture integrity](parser-contract/README.md), [pinned upstream data](upstream/README.md), [IR structure](ir-contract/README.md), canonical bytes and provenance, [acceptance comparator mutations](acceptance/README.md) and [keyboard interactions](RENDER-CONTRACT.md). They run offline after setup. A passing run establishes fixture and harness consistency. Compiler conformance requires independent builds against reviewed expectations.
+
+## Running a candidate
+
+The [syntax protocol](parser-contract/PROTOCOL.md), [Markdown runner](upstream/README.md#running-an-implementation) and [publication adapter](acceptance/README.md#adapter-protocol) each take an external executable. They compare different outputs. Passing a syntax case does not establish publication validity. The [publication validation snapshots](publication-cases/README.md) pin additional proposed diagnostic spans separately.
+
+The combined checks verify [the IR and rendering baseline](goldens.json) before running the tests. Treat changes to expected files and their hashes as contract changes requiring independent review. Preserve exact line endings when editing fixtures, especially the CRLF [roundtrip page](ir-contract/roundtrip/inputs/pages/roundtrip.bmark).
+
+The [recipe oracle](recipe-contract/README.md#pinned-seam-check) runs separately with Zig 0.17.1 and a local Boris repository. It tests the existing Cooklang adapter at its own revision. It does not certify the complete publication pipeline.
+
+## Host checks
+
+The [isolated Blood gate](host-checks/README.md) runs the host test suite and build. Its [legacy comparison](host-checks/README.md#legacy-comparison) builds both hosts and invokes their pinned differential runner. These commands need local source repositories and toolchains. They are separate from the offline check because building can fetch locked dependencies.
+
+## Native Blood implementation
+
+The syntax parser, root metadata checks and first typed IR slice live in the Boris Blood host under `packages/core/bloodmark*.blood`. Run `python3 host-checks/implementation.py --parity` with the local host repositories and toolchains described in the [implementation guide](host-checks/IMPLEMENTATION.md). This builds the current core files against the pinned host and runs the typed fixture tests, all 34 syntax fixtures and the black-box parser tests before legacy comparison.
+
+To compile a structured page and inspect its HTML, body, provenance, dependencies and source registry, follow the [single-page example](host-checks/IMPLEMENTATION.md#single-page-structured-inspection). The example leaves the publication tree untouched.
+
+To keep an executable, follow [the parser protocol](parser-contract/PROTOCOL.md#native-blood-command). A built probe reads one document or fragment on stdin and emits the syntax tree or first syntax error. For example, run `.build/markprobe < acceptance/cases/01-success/source.bmark` from the project root if the probe is installed there. This syntax-only entry point does not publish a site.

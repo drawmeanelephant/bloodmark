@@ -1,0 +1,1 @@
+const DOCUMENT: Document = Document { id: "journal/link", title: "Link", needs: ["page:journal/target"], body: [Heading { level: 1, id: "link", text: "Link" }, Paragraph { content: [Wiki { target: "journal/target", fragment: "intro", label: "Target" }] }] }

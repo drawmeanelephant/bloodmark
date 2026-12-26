@@ -1,0 +1,1 @@
+{"source":"const DOCUMENT: Fragment = Fragment {}","expect":{"code":"ESYNTAX","start":16,"end":24}}

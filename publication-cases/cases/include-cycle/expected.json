@@ -1,0 +1,13 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "EINCLUDE",
+      "path": "includes/a.bmark",
+      "start": 82,
+      "end": 118,
+      "message": "include cycle detected",
+      "span_text": "Include { path: \"includes/a.bmark\" }"
+    }
+  ]
+}

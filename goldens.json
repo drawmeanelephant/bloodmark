@@ -1,0 +1,98 @@
+{
+  "ir-contract/examples/invalid/empty-origins.json": {
+    "sha256": "36724280946f02372871939b130cb03e209ad325df63d0b1e8b57fe5acc122e3",
+    "size": 134
+  },
+  "ir-contract/examples/invalid/extra-field.json": {
+    "sha256": "67f9f7f3f8b65fa75ca958753b0cfe7dcff016f55faa802690f8acb23881ca69",
+    "size": 141
+  },
+  "ir-contract/examples/invalid/null-recipe-reference.json": {
+    "sha256": "64dd72dfe93e5ffa57ecc77b28ed299216aed90e299d618de2782a870a7c208a",
+    "size": 410
+  },
+  "ir-contract/examples/invalid/unknown-format.json": {
+    "sha256": "3db73ed0ddcbc9e9ea59ef8b38d309f67bb3ddd88c01613369c2af2e14476fe6",
+    "size": 84
+  },
+  "ir-contract/examples/invalid/zero-reference.json": {
+    "sha256": "78d5c2b970ad7f4d6297c2f43a3566deaba9720cea4411a98ce23d0db6f25055",
+    "size": 256
+  },
+  "ir-contract/examples/valid/body.json": {
+    "sha256": "e23ad1ce153b230bc137d71bf13be985c35c7b1bc8aa8d9004e2aa864b4f1878",
+    "size": 754
+  },
+  "ir-contract/examples/valid/dependencies.json": {
+    "sha256": "e9efee171fbf74cb1841061ea5c6c77f40f93028a866298701a80350cc8180d9",
+    "size": 506
+  },
+  "ir-contract/examples/valid/provenance.json": {
+    "sha256": "5304a854d9d57f2287af272ef4c966d308365744a86dd3e4423923905a03d491",
+    "size": 313
+  },
+  "ir-contract/examples/valid/recipe.json": {
+    "sha256": "8f488aa2f8058b670c6666abf283ea11009555420ff07aeb24509e6fe88b5198",
+    "size": 412
+  },
+  "ir-contract/examples/valid/sources.json": {
+    "sha256": "af5b122264e133ebac7dbe25054310164511790d4570c53e4b83fafcb254e8a9",
+    "size": 175
+  },
+  "ir-contract/pony/body.html": {
+    "sha256": "4a0f9de9fb8e9eac91d4d7951d2be10660cb14148df78fe0ab9fd580f2ad04d5",
+    "size": 307
+  },
+  "ir-contract/pony/body.json": {
+    "sha256": "794bee6c953190f9a385071ea3ed710654dc226bf52df9ebb84cf880829cd0b1",
+    "size": 388
+  },
+  "ir-contract/pony/source.bmark": {
+    "sha256": "e066575811cec0593785c10cdec5907de65c962f681da72267dd804742835518",
+    "size": 282
+  },
+  "ir-contract/roundtrip/body.json": {
+    "sha256": "0518ecbf0f0c7e2dade8d4c6eb1e88181d975af3dc42d1ac024d8e0edfd260f5",
+    "size": 239
+  },
+  "ir-contract/roundtrip/dependencies.json": {
+    "sha256": "90130fb1f7a95ac09c90c1021ea159541dfd52c8555de36f45b5e50f17eac25e",
+    "size": 345
+  },
+  "ir-contract/roundtrip/inputs/includes/detail.bmark": {
+    "sha256": "8c6ad36f34de11675459db7934ebc76a35e6e072276f3d8522b42795d6ced828",
+    "size": 151
+  },
+  "ir-contract/roundtrip/inputs/pages/roundtrip.bmark": {
+    "sha256": "7d68d83e43d1109e6bb1f0e391a46f72a6409a3982556ff0d1d72bd4bc943e58",
+    "size": 245
+  },
+  "ir-contract/roundtrip/provenance.json": {
+    "sha256": "fceffde6978738d9070a02d330c9f77dea657b05c8b488630a41c2ed95d36775",
+    "size": 2615
+  },
+  "ir-contract/roundtrip/sources.json": {
+    "sha256": "dafaac836696e57e2968adbefacc9cd4871fc96d68b37ebb13b0927f0e8d01e7",
+    "size": 46
+  },
+  "ir-contract/schema.json": {
+    "sha256": "859779fa0303d2e34407af8fbf99042f535bc62a6e03e085985db41771fd5596",
+    "size": 21478
+  },
+  "render-contract/goldens/components.html": {
+    "sha256": "cd6fdfe99916c4688fd572cac342425bde234b827eb0d0f2c20bc7106c127809",
+    "size": 1709
+  },
+  "render-contract/goldens/components.json": {
+    "sha256": "3fbf702861aedd4c9972acf4e77c4f3326217e6b58e67de7cb0e2bc3348fedc3",
+    "size": 977
+  },
+  "render-contract/islands-v1.js": {
+    "sha256": "bb4d745d4233834756f834703938d9c3a2f2089c53ae8a74e4446eb0adaef4c7",
+    "size": 903
+  },
+  "render-contract/site-v1.css": {
+    "sha256": "680b44380a69c12d58acaf605af6a32596fba997dad94f23944454ba3c29e250",
+    "size": 500
+  }
+}

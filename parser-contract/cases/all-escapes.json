@@ -1,0 +1,1 @@
+{"source_parts":["const DOCUMENT: Document = Document {x: \"\\\\\\\"\\n\\r\\t\\u{24}\"}"],"expect":{"root":"DOCUMENT","value":{"kind":"record","name":"Document","span":[27,59],"fields":[{"name":"x","name_span":[37,38],"value":{"kind":"string","span":[40,58],"value":"\\\"\n\r\t$","map":[[41,43],[43,45],[45,47],[47,49],[49,51],[51,57]]}}]}}}

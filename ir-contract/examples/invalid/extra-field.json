@@ -1,0 +1,11 @@
+{
+  "format": "bloodmark-body/1",
+  "page": "x",
+  "blocks": [
+    {
+      "kind": "pony",
+      "extra": true
+    }
+  ],
+  "endnotes": []
+}

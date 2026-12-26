@@ -1,0 +1,1 @@
+{"source_parts":["const DOCUMENT: Document = Document {}\n//",{"text":"a","count":8388567}],"expect":{"root":"DOCUMENT","value":{"kind":"record","name":"Document","span":[27,38],"fields":[]}}}

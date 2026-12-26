@@ -1,0 +1,16 @@
+# Preserve byte offsets and exact fixture line endings across checkouts.
+ir-contract/roundtrip/inputs/** -text
+acceptance/cases/** -text
+publication-cases/cases/** -text
+parser-contract/cases/** -text
+upstream/**/spec.txt -text
+upstream/**/*.json -text
+render-contract/goldens/** -text
+ir-contract/**/*.json -text
+ir-contract/pony/** -text
+render-contract/*.css -text
+render-contract/*.js -text
+
+ir-contract/roundtrip/inputs/pages/roundtrip.bmark whitespace=cr-at-eol
+upstream/**/spec.txt -whitespace
+upstream/LICENSE-CC-BY-SA-4.0.txt -whitespace

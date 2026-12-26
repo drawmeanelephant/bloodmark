@@ -1,0 +1,66 @@
+namespace boris.core
+
+// These typed inputs deliberately bypass parsing. The independent expected
+// bytes are injected only into the temporary test workspace.
+test "Blood Mark M1 canonical body and registry bytes" {
+    let hello = bloodmark_body("hello", [
+        body_heading(1, "hello", "Hello"),
+        body_paragraph([body_text("Welcome.")]),
+        body_pony(),
+    ], [])
+    assert bloodmark_body_json(hello) == BM_HELLO_BODY
+    assert bm_dependencies_json([BmGraphNode { kind: "page", id: "hello" }], []) == BM_HELLO_DEPENDENCIES
+    assert bm_sources_json([]) == BM_HELLO_SOURCES
+    let tail = bloodmark_body("tail", [
+        body_heading(1, "tail", "Tail"),
+        body_pony(),
+        body_paragraph([body_text("After"), body_endnote_ref(1, 1)]),
+    ], [body_footnote(1, "aside", [body_text("A note.")], 1)])
+    assert bloodmark_body_json(tail) == BM_PONY_BODY
+}
+
+fn golden_page_span(start: u64, end: u64) -> BmSpan {
+    BmSpan { path: "pages/roundtrip.bmark", start, end }
+}
+
+fn golden_direct(pointer: str, start: u64, end: u64) -> BmProvenanceEntry {
+    BmProvenanceEntry { pointer: pointer.clone(), origins: [BmOrigin { span: golden_page_span(start, end), include_chain: [] }] }
+}
+
+fn golden_fragment(start: u64, end: u64) -> BmOrigin {
+    BmOrigin {
+        span: BmSpan { path: "includes/detail.bmark", start, end },
+        include_chain: [golden_page_span(192, 233)],
+    }
+}
+
+test "Blood Mark M1 mixed source roundtrip bytes" {
+    let body = bloodmark_body("roundtrip", [
+        body_heading(1, "cafe", "Café"),
+        body_paragraph([body_text("naïve "), body_text("line\nfin")]),
+    ], [])
+    assert bloodmark_body_json(body) == BM_ROUNDTRIP_BODY
+    let page = BmGraphNode { kind: "page", id: "roundtrip" }
+    let fragment = BmGraphNode { kind: "include_file", id: "includes/detail.bmark" }
+    let edge = BmGraphEdge { from: page.clone(), relation: "includes", to: fragment.clone(), at: golden_page_span(192, 233), include_chain: [] }
+    assert bm_dependencies_json([page, fragment], [edge]) == BM_ROUNDTRIP_DEPENDENCIES
+    assert bm_sources_json([]) == BM_ROUNDTRIP_SOURCES
+    let sidecar = BmProvenance { page: "roundtrip", entries: [
+        golden_direct("/page", 45, 56),
+        golden_direct("", 27, 243),
+        golden_direct("/format", 27, 243),
+        golden_direct("/blocks/0", 138, 185),
+        golden_direct("/blocks/0/kind", 138, 185),
+        golden_direct("/blocks/0/id", 162, 168),
+        golden_direct("/blocks/0/level", 155, 156),
+        golden_direct("/blocks/0/children/0", 176, 183),
+        golden_direct("/blocks/0/children/0/kind", 176, 183),
+        golden_direct("/blocks/0/children/0/text", 176, 183),
+        BmProvenanceEntry { pointer: "/blocks/1", origins: [golden_fragment(65, 142)] },
+        BmProvenanceEntry { pointer: "/blocks/1/kind", origins: [golden_fragment(65, 142)] },
+        BmProvenanceEntry { pointer: "/blocks/1/children/0", origins: [golden_fragment(87, 111), golden_fragment(113, 139)] },
+        BmProvenanceEntry { pointer: "/blocks/1/children/0/kind", origins: [golden_fragment(87, 111), golden_fragment(113, 139)] },
+        BmProvenanceEntry { pointer: "/blocks/1/children/0/text", origins: [golden_fragment(100, 109), golden_fragment(126, 137)] },
+    ] }
+    assert bm_provenance_json(sidecar) == BM_ROUNDTRIP_PROVENANCE
+}

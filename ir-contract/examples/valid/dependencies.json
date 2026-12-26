@@ -1,0 +1,32 @@
+{
+  "format": "bloodmark-dependencies/1",
+  "nodes": [
+    {
+      "kind": "page",
+      "id": "hello"
+    },
+    {
+      "kind": "reference_source",
+      "id": "book"
+    }
+  ],
+  "edges": [
+    {
+      "from": {
+        "kind": "page",
+        "id": "hello"
+      },
+      "relation": "cites",
+      "to": {
+        "kind": "reference_source",
+        "id": "book"
+      },
+      "at": {
+        "path": "hello.bmark",
+        "start": 0,
+        "end": 4
+      },
+      "include_chain": []
+    }
+  ]
+}

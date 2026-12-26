@@ -1,0 +1,13 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ENEED",
+      "path": "includes/outer.bmark",
+      "start": 102,
+      "end": 124,
+      "message": "missing need \"include:includes/inner.bmark\" required by expanded page",
+      "span_text": "\"includes/inner.bmark\""
+    }
+  ]
+}

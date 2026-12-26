@@ -1,0 +1,1 @@
+{"source":"const DOCUMENT: Document = Document {x: \"\\q\"}","expect":{"code":"ELEX","start":41,"end":43}}

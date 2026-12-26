@@ -1,0 +1,9 @@
+const DOCUMENT: Document = Document {
+  id: "roundtrip",
+  title: "Café",
+  needs: ["include:includes/detail.bmark"],
+  body: [
+    Heading { level: 1, id: "cafe", text: "Café" },
+    Include { path: "includes/detail.bmark" },
+  ],
+}

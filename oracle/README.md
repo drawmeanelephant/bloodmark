@@ -1,0 +1,11 @@
+# Legacy Zig oracle gate
+
+Run `python3 oracle/run.py` with Python 3.12+, Git, and Zig 0.17.1 on PATH. By default the Git object stores are `~/dev/boris` and `~/dev/boris-blood`; use `--zig-repo PATH` and `--runner-repo PATH` to select other local clones containing the pinned commits. Zig may need network access for dependencies. All source exports, build products, caches, and test sites are temporary and are removed on exit. Neither checkout is modified.
+
+The runner exports Zig Boris `b19bccc3b3acb8be20692d6c7c32750affc982be` and the legacy parity harness and probe at Boris Blood `643ac976799cb9a1086f6725368b762c82aa4ac6`. It verifies the harness SHA-256, builds the compiler, runs the harness self-test, and requires a real compiler wrapper with mutated stdout to be rejected. To run the full legacy comparison after those gates, add `--candidate /absolute/path/to/executable`. A nonzero result fails the command. The inherited harness compares exit status, decoded stdout/stderr, and file hashes, and separately checks read-only validation sites for writes.
+
+## Evidence
+
+On 2026-12-26, macOS arm64, Python 3.14.11 and Zig 0.17.1: clean build reported `boris/2026.12.3`; oracle versus itself passed 83/83 comparisons and the harness unit mutation tests passed. The real-compiler stdout mutation failed the expected `fixtures-valid validate` comparison (0/1), and the gate accepted that detection. The binary SHA-256 was `dbb31bcf74c62b3fda6cd4e0972059e521fde00255bfe4095f303d91ba63e9a4`; upstream documents differing clean-build hashes, so this is evidence of this build, not a reproducible binary pin.
+
+This is a legacy compatibility gate, not Blood Mark conformance. It does not establish cross-platform reproducibility, independent fixture correctness, a complete release toolchain pin, or candidate parity unless a candidate is supplied. The real-process mutation exercises stdout detection only; other mutation checks are harness unit tests. The inherited harness decodes streams with replacement and compares lines, so byte differences in invalid UTF-8 or final newline alone can escape stream comparison. Empty directories and file metadata are not included in its tree snapshots. Its corpus and commands are inherited as pinned, including the spike probe, and are not independently reviewed here.

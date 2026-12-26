@@ -1,0 +1,77 @@
+{
+  "corpus_format": 1,
+  "license": {
+    "identifier": "CC-BY-SA-4.0",
+    "name": "Creative Commons Attribution-ShareAlike 4.0 International",
+    "url": "https://creativecommons.org/licenses/by-sa/4.0/legalcode",
+    "notice": "upstream/LICENSE-CC-BY-SA-4.0.txt"
+  },
+  "sources": [
+    {
+      "name": "CommonMark",
+      "version": "0.31.2",
+      "repository": "https://github.com/commonmark/commonmark-spec",
+      "tag": "0.31.2",
+      "commit": "9103e341a973013013bb1a80e13567007c5cef6f",
+      "attribution": "John MacFarlane, CommonMark Spec",
+      "license": "CC-BY-SA-4.0",
+      "files": [
+        {
+          "path": "upstream/commonmark/0.31.2/spec.txt",
+          "url": "https://raw.githubusercontent.com/commonmark/commonmark-spec/9103e341a973013013bb1a80e13567007c5cef6f/spec.txt",
+          "sha256": "257c41ad946f7a1414a499aca402a1aa8fdac3678532266611348c1cf54f4b80",
+          "role": "upstream specification source"
+        },
+        {
+          "path": "upstream/commonmark/0.31.2/spec.json",
+          "url": "https://spec.commonmark.org/0.31.2/spec.json",
+          "sha256": "d431b29d97b6f73e69d547109cf5081578fac931e72afe95639ebe766c1b2a20",
+          "examples": 652,
+          "role": "upstream-published example corpus; reproduced from spec.txt"
+        }
+      ]
+    },
+    {
+      "name": "GitHub Flavored Markdown",
+      "version": "0.29-gfm",
+      "repository": "https://github.com/github/cmark-gfm",
+      "tag": "0.29.0.gfm.14",
+      "commit": "7fe8904ee31fa24b772ae565c4908b1394850de6",
+      "attribution": "GitHub Flavored Markdown Spec",
+      "license": "CC-BY-SA-4.0",
+      "files": [
+        {
+          "path": "upstream/gfm/0.29-gfm/spec.txt",
+          "url": "https://raw.githubusercontent.com/github/cmark-gfm/7fe8904ee31fa24b772ae565c4908b1394850de6/test/spec.txt",
+          "sha256": "7d8e5814befec287ac116786d81ff14e0adc9b13295b4494649e995408fd871c",
+          "role": "upstream specification source"
+        },
+        {
+          "path": "upstream/gfm/0.29-gfm/4.10-tables.json",
+          "sha256": "c669aaab2f1971ac67944c4ed0f9eea2cedd4caf5b11e18df94e584104d475cb",
+          "section": "4.10 Tables (extension)",
+          "examples": 8
+        },
+        {
+          "path": "upstream/gfm/0.29-gfm/5.3-task-list-items.json",
+          "sha256": "fa52c18cf4bbcf3ba4f4f7ee4d717d4d894d3aded4a6c00058f2943315b9394c",
+          "section": "5.3 Task list items (extension)",
+          "examples": 2,
+          "disabled_examples": 2
+        },
+        {
+          "path": "upstream/gfm/0.29-gfm/6.5-strikethrough.json",
+          "sha256": "128f290b03d5143b77ae922a945fb6f593d6a6295ce891cebd669e3ef1985880",
+          "section": "6.5 Strikethrough (extension)",
+          "examples": 2
+        },
+        {
+          "path": "upstream/gfm/0.29-gfm/6.9-autolinks.json",
+          "sha256": "1e045698bf863b1d70dc8331aaded90c9ae7ee1a623e56e672e8932ab0bca97c",
+          "section": "6.9 Autolinks (extension)",
+          "examples": 11
+        }
+      ]
+    }
+  ]
+}

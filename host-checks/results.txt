@@ -1,0 +1,49 @@
+Revision: 643ac976799cb9a1086f6725368b762c82aa4ac6
+Blood: blood 0.0.21 (#6a1e4800, store vintage #84dcf744)
+
+=== blood pkg fetch ===
+pkg: 2 verified dependencies
+
+=== blood check ===
+ok: check
+=== blood check exit: 0 ===
+
+=== blood test ===
+ok listed=0 picked=117 executed=117 passed=117 failed=0 skipped=0 refused=0
+=== blood test exit: 0 ===
+
+=== blood lint ===
+boris.Dims: advice lint[unmarked_copy] (boris.Dims): `struct` holds only values that copy, and is not declared `@derive(Copy)` | fix: add `@derive(Copy)` and its reads keep copying; left unmarked, a read will move it
+packages/cli/proof.blood:332:38: advice lint[needless_clone] (boris.build_inventory): copy of `boris.HtmlPage` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+boris.checks_json: advice lint[swappable_str_params] (boris.checks_json): function `boris.checks_json` takes 5 consecutive `str` parameters; adjacent strings are easy to transpose at call sites | fix: group related string arguments into a named struct or wrap distinct roles in newtypes
+packages/cli/proof.blood:827:25: advice lint[needless_clone] (boris.claims_json): copy of `str` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+packages/cli/proof.blood:839:45: advice lint[needless_clone] (boris.claims_json): copy of `boris.CheckLine` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+boris.copy_theme_assets: advice lint[unused_needs] (boris.copy_theme_assets): `needs { std.sys.Stdio }` is never used: no service op, call, closure or layer in `boris.copy_theme_assets` reaches it | fix: drop `std.sys.Stdio` from the `needs` row so callers stop providing it, or allow `unused_needs` in blood-lint.json
+boris.core.KindCounts: advice lint[unmarked_copy] (boris.core.KindCounts): `struct` holds only values that copy, and is not declared `@derive(Copy)` | fix: add `@derive(Copy)` and its reads keep copying; left unmarked, a read will move it
+boris.make_finding: advice lint[swappable_str_params] (boris.make_finding): function `boris.make_finding` takes 6 consecutive `str` parameters; adjacent strings are easy to transpose at call sites | fix: group related string arguments into a named struct or wrap distinct roles in newtypes
+packages/cli/proof.blood:1100:41: advice lint[needless_clone] (boris.overall_status): copy of `boris.CheckLine` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+boris.proof_html: advice lint[swappable_str_params] (boris.proof_html): function `boris.proof_html` takes 5 consecutive `str` parameters; adjacent strings are easy to transpose at call sites | fix: group related string arguments into a named struct or wrap distinct roles in newtypes
+boris.proof_pack_json: advice lint[swappable_str_params] (boris.proof_pack_json): function `boris.proof_pack_json` takes 4 consecutive `str` parameters; adjacent strings are easy to transpose at call sites | fix: group related string arguments into a named struct or wrap distinct roles in newtypes
+packages/cli/proof.blood:1281:41: advice lint[needless_clone] (boris.proof_pack_json): copy of `boris.CheckLine` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+boris.publish_search_index: advice lint[unused_needs] (boris.publish_search_index): `needs { std.sys.Stdio }` is never used: no service op, call, closure or layer in `boris.publish_search_index` reaches it | fix: drop `std.sys.Stdio` from the `needs` row so callers stop providing it, or allow `unused_needs` in blood-lint.json
+packages/cli/compiler_cli.blood:675:65: advice lint[needless_clone] (boris.publish_search_index): copy of `str` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+packages/cli/compiler_cli.blood:721:68: advice lint[needless_clone] (boris.run_build): copy of `str` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+packages/cli/compiler_cli.blood:723:65: advice lint[needless_clone] (boris.run_build): copy of `str` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+packages/cli/compiler_cli.blood:724:65: advice lint[needless_clone] (boris.run_build): copy of `str` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+packages/cli/compiler_cli.blood:725:66: advice lint[needless_clone] (boris.run_build): copy of `str` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+packages/cli/compiler_cli.blood:726:69: advice lint[needless_clone] (boris.run_build): copy of `str` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+packages/cli/compiler_cli.blood:727:64: advice lint[needless_clone] (boris.run_build): copy of `str` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+packages/cli/proof.blood:602:29: advice lint[needless_clone] (boris.run_proof_checks): copy of `str` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+packages/cli/proof.blood:612:29: advice lint[needless_clone] (boris.run_proof_checks): copy of `str` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+packages/cli/proof.blood:618:29: advice lint[needless_clone] (boris.run_proof_checks): copy of `str` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+packages/cli/proof.blood:619:29: advice lint[needless_clone] (boris.run_proof_checks): copy of `str` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+packages/cli/proof_html.blood:219:41: advice lint[needless_clone] (boris.write_attention): copy of `boris.CheckLine` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+boris.write_html_inputs: advice lint[swappable_str_params] (boris.write_html_inputs): function `boris.write_html_inputs` takes 4 consecutive `str` parameters; adjacent strings are easy to transpose at call sites | fix: group related string arguments into a named struct or wrap distinct roles in newtypes
+packages/cli/proof_html.blood:276:41: advice lint[needless_clone] (boris.write_html_summary): copy of `boris.CheckLine` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+packages/cli/proof.blood:1370:41: advice lint[needless_clone] (boris.write_pack_summary): copy of `boris.CheckLine` passed to a read-borrow parameter | fix: remove the copy: the parameter already borrows it
+md.Entities: advice lint[large_copy_struct] (md.Entities): `@derive(Copy)` struct `md.Entities` is 36914 bytes (limit 64 bytes) | fix: remove `Copy` from `@derive(...)` so values move instead of copying implicitly (parameters borrow by default), or allow `large_copy_struct` in blood-lint.json
+=== blood lint exit: 0 ===
+
+=== blood build boris.main ===
+ok: built boris.main -> <temporary output>/boris-blood
+=== blood build exit: 0 ===

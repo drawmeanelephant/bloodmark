@@ -1,0 +1,17 @@
+{
+  "format": "bloodmark-body/1",
+  "page": "x",
+  "blocks": [
+    {
+      "kind": "paragraph",
+      "children": [
+        {
+          "kind": "endnote_ref",
+          "number": 0,
+          "occurrence": 1
+        }
+      ]
+    }
+  ],
+  "endnotes": []
+}

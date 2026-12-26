@@ -1,0 +1,13 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECITATION",
+      "path": "source.bmark",
+      "start": 176,
+      "end": 185,
+      "message": "citation source \"missing\" is not declared",
+      "span_text": "\"missing\""
+    }
+  ]
+}

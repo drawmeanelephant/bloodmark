@@ -1,0 +1,1 @@
+const DOCUMENT: Document = Document { id: "journal/first", title: "First", needs: ["asset:img/a & 雪%20.png"], body: [Heading { level: 1, id: "first", text: "First" }, Figure { src: "asset:img/a & 雪%20.png", alt: "Snow", caption: "Image" }] }

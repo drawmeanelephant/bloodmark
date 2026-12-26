@@ -1,0 +1,1 @@
+{"source":"const DOCUMENT: Document = Document {x: 4294967295}","expect":{"root":"DOCUMENT","value":{"kind":"record","name":"Document","span":[27,51],"fields":[{"name":"x","name_span":[37,38],"value":{"kind":"integer","span":[40,50],"value":4294967295}}]}}}

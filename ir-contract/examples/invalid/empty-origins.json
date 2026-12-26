@@ -1,0 +1,10 @@
+{
+  "format": "bloodmark-provenance/1",
+  "page": "x",
+  "entries": [
+    {
+      "pointer": "/page",
+      "origins": []
+    }
+  ]
+}

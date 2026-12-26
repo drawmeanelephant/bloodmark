@@ -1,0 +1,13 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "EHEADING",
+      "path": "source.bmark",
+      "start": 183,
+      "end": 194,
+      "message": "duplicate heading or endnote id \"collision\"",
+      "span_text": "\"collision\""
+    }
+  ]
+}

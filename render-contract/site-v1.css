@@ -1,0 +1,7 @@
+html { color-scheme: light; }
+body { max-width: 72ch; margin: 0 auto; padding: 1rem; font-family: sans-serif; line-height: 1.5; color: #111; background: #fff; }
+img { max-width: 100%; height: auto; }
+figure { margin: 1em 0; }
+.bloodmark-callout { border: 2px solid currentColor; padding: 0 1rem; }
+.bloodmark-slider__controls { display: flex; gap: 0.5rem; }
+a:focus-visible, button:focus-visible, summary:focus-visible, .bloodmark-slider li:focus { outline: 3px solid #005fcc; outline-offset: 3px; }

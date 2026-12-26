@@ -1,0 +1,51 @@
+{
+  "source_parts": [
+    "const DOCUMENT: Document = Document {x: \"",
+    {
+      "text": "a",
+      "count": 1048576
+    },
+    "\"}"
+  ],
+  "expect": {
+    "root": "DOCUMENT",
+    "value": {
+      "kind": "record",
+      "name": "Document",
+      "span": [
+        27,
+        1048619
+      ],
+      "fields": [
+        {
+          "name": "x",
+          "name_span": [
+            37,
+            38
+          ],
+          "value": {
+            "kind": "string",
+            "span": [
+              40,
+              1048618
+            ],
+            "value": {
+              "repeat": {
+                "text": "a",
+                "count": 1048576
+              }
+            },
+            "map": {
+              "linear_map": {
+                "start": 41,
+                "stride": 1,
+                "width": 1,
+                "count": 1048576
+              }
+            }
+          }
+        }
+      ]
+    }
+  }
+}

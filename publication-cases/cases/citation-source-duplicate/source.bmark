@@ -1,0 +1,1 @@
+const DOCUMENT: Document = Document { id: "journal/sources", title: "Sources", needs: [], sources: [Source { id: "shared", title: "First", author: "Author", url: "https://example.com/first" }, Source { id: "shared", title: "Second", author: "Author", url: "https://example.com/second" }], body: [Heading { level: 1, id: "sources", text: "Sources" }] }

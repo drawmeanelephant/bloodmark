@@ -1,0 +1,13 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "EPATH",
+      "path": "z-second.bmark",
+      "start": 42,
+      "end": 56,
+      "message": "duplicate page id \"journal/same\"",
+      "span_text": "\"journal/same\""
+    }
+  ]
+}

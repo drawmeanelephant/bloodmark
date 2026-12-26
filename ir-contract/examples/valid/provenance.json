@@ -1,0 +1,19 @@
+{
+  "format": "bloodmark-provenance/1",
+  "page": "hello",
+  "entries": [
+    {
+      "pointer": "/blocks/0",
+      "origins": [
+        {
+          "span": {
+            "path": "hello.bmark",
+            "start": 0,
+            "end": 10
+          },
+          "include_chain": []
+        }
+      ]
+    }
+  ]
+}

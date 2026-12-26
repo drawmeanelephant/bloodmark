@@ -1,0 +1,16 @@
+The CommonMark and GitHub Flavored Markdown specification text and examples
+stored in this directory are licensed under the Creative Commons
+Attribution-ShareAlike 4.0 International license (CC BY-SA 4.0):
+
+https://creativecommons.org/licenses/by-sa/4.0/legalcode
+
+CommonMark attribution: CommonMark Spec by John MacFarlane,
+https://spec.commonmark.org/0.31.2/ .
+
+GitHub Flavored Markdown attribution: GitHub Flavored Markdown Spec,
+https://github.github.com/gfm/ . The GFM specification states that it is based
+on the CommonMark Spec and carries the same CC BY-SA 4.0 license.
+
+This notice identifies the applicable license and attribution. The legal code
+is available at the URL above; it is not reproduced in this file.
+

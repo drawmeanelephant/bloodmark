@@ -1,0 +1,10 @@
+const DOCUMENT: Document = Document {
+  id: "hello",
+  title: "Hello",
+  needs: [],
+  body: [
+    Heading { level: 1, id: "hello", text: "Hello" },
+    Paragraph { content: [Text { text: "Welcome." }] },
+    Pony {},
+  ],
+}

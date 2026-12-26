@@ -1,0 +1,1 @@
+{"source":"const DOCUMENT: Document = Document {x: 4294967296}","expect":{"code":"ELIMIT","start":40,"end":50}}

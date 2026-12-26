@@ -1,0 +1,13 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "path": "source.bmark",
+      "start": 206,
+      "end": 214,
+      "span_text": "\"shared\"",
+      "message": "duplicate source ID",
+      "code": "ECITATION"
+    }
+  ]
+}
