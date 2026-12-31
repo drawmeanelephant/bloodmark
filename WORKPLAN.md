@@ -40,7 +40,7 @@ Run [the combined checks](README.md#verify-the-contracts) using `verify.py`. The
 
 ## Remaining release gates
 
-1. Review and freeze the [candidate baseline](goldens.json) and full source-to-artifact expectations per milestone. Complete diagnostic wording, Markdown serialization, repeated fragment provenance, and recipe integration. Independently review the candidate replacement/recovery state machine in `PUBLICATION-CONTRACT.md`, then implement its interrupted-publication cases in the existing acceptance runner.
+1. Review and freeze the [candidate baseline](goldens.json) and full source-to-artifact expectations per milestone. Complete diagnostic wording, Markdown serialization, repeated fragment provenance, and recipe integration. The replacement/recovery state machine has an [independent static review](acceptance/RECOVERY-REVIEW.md) whose resolutions passed independent re-check. Author and independently review its versioned expected scenarios, extend the existing acceptance runner and comparator, then run host interruption and capability tests before freezing it.
 2. Verify host invocation, real output trees, screen-reader behavior, toolchain provenance and repeated clean builds. Use the [differential host runner](host-checks/COMPARISON.md) for identical-input comparisons and provenance; no paired new-profile host result is recorded yet. Test the legacy profile separately from new language conformance.
 3. Give a different implementer one bounded Blood milestone after its gates are ready. The syntax adapter is separate from the production CLI. Run both host implementations on identical reviewed inputs before claiming parity.
 
