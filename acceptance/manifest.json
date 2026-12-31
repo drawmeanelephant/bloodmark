@@ -54,6 +54,26 @@
       "path": "cases/02-heading-title-mismatch/status.json",
       "size": 42,
       "sha256": "c3453d183f59d61c382258797d8ccf32d902a678d2eec9d33d54d9bc87514e6a"
+    },
+    {
+      "path": "recovery/README.md",
+      "size": 6964,
+      "sha256": "a0da2da9bbc9a49f73aa393d374f2f49df6ac91264132cc98c18dd7c24814be9"
+    },
+    {
+      "path": "recovery/REVIEW.md",
+      "size": 2832,
+      "sha256": "1bf7f4ae802fc89cebf12380712d90ccd133a7d171425ac3ac547253948e2f16"
+    },
+    {
+      "path": "recovery/scenarios.json",
+      "size": 11944,
+      "sha256": "fe6526d4723ebfa2e15d829a7e982d4d09be8d9f21ea9f45f2b0743570a75939"
+    },
+    {
+      "path": "recovery/schema.json",
+      "size": 3340,
+      "sha256": "c1d939c98a8b7c746b35eba0f053b6f72869a7ebb8e2da33cbb0f20f3caf6f16"
     }
   ]
 }

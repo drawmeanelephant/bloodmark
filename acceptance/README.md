@@ -41,11 +41,11 @@ The comparator verifies `manifest.json` first: it covers every fixture file by r
 
 ## Recovery scenario protocol — candidate
 
-The [independent static review](RECOVERY-REVIEW.md) found that the starter runner could not yet express the required recovery gates. The independently approved resolutions are candidate requirements in `PUBLICATION-CONTRACT.md`. The scenario runner and fixtures are not yet implemented. Before issue #3 can close, extend the existing `acceptance/run.py` and `acceptance/compare.py`; do not create a separate parity system.
+The [independent static review](RECOVERY-REVIEW.md) found that the starter runner could not yet express the required recovery gates. The independently approved resolutions are candidate requirements in `PUBLICATION-CONTRACT.md`. The first [recovery-only startup fixture pack](recovery/README.md) has independent fixture approval; the scenario runner, comparator changes, and remaining fixture packs are not yet implemented. Before issue #3 can close, extend the existing `acceptance/run.py` and `acceptance/compare.py`; do not create a separate parity system.
 
 ### Versioned scenarios and persistent workspaces
 
-Add a canonical JSON scenario manifest at `acceptance/recovery/scenarios.json` with format `bloodmark-recovery-scenarios/1`. Pin the manifest and every expected file in `acceptance/manifest.json`. Each scenario has a unique ID, initial typed `O`/`S`/`B` trees, and ordered steps. A step is either one invocation or a concurrent invocation group. Every invocation specifies:
+The canonical JSON scenario manifest is `acceptance/recovery/scenarios.json` with format `bloodmark-recovery-scenarios/1`; later reviewed packs extend it. Pin the manifest and every expected file in `acceptance/manifest.json`. Each scenario has a unique ID, initial typed `O`/`S`/`B` trees, and ordered steps. A step is either one invocation or a concurrent invocation group. Every invocation specifies:
 
 - `build` or `recover` mode, a logical fault-point ID, and the adapter arguments needed to reproduce it;
 - expected logical outcome, raw process status where portable, and exact stdout/stderr bytes;
@@ -58,7 +58,7 @@ Recovery invocations append these arguments to the starter adapter protocol:
 --recovery-mode build|recover --scenario-id ID --invocation-id ID --fault-point ID|none --trace-file ABSOLUTE_PATH
 ```
 
-`none` means no injected fault. Each process has a distinct trace file outside the content root and `O`/`S`/`B`. The adapter writes a canonical JSON array of trace objects with fields in order `sequence`, `event`, `operation`. Sequence numbers are consecutive from zero. Events are `operation-attempt`, `operation-complete`, `recovery-complete`, `build-started`, and `barrier-reached`; `operation` contains the logical operation or barrier ID, and is null for `recovery-complete` and `build-started`. The scenario pins the exact trace bytes, so a failed recovery or lock contender can be proven not to have started a build.
+`none` means no injected fault. Each process has a distinct trace file outside the content root and `O`/`S`/`B`. The adapter writes a canonical JSON array of trace objects with fields in canonical key order `event`, `operation`, `sequence`. Sequence numbers are consecutive from zero. Events are `operation-attempt`, `operation-complete`, `recovery-complete`, `build-started`, and `barrier-reached`; `operation` contains the logical operation or barrier ID, and is null for `recovery-complete` and `build-started`. The scenario pins the exact trace bytes, so a failed recovery or lock contender can be proven not to have started a build.
 
 Use a fresh workspace per scenario but preserve that workspace and the same `O` parent across its ordered steps. Capture complete trees, raw streams, raw status, and each process trace under a fresh actual-output root only at a quiescent point. `recover` mode acquires the lock, preflights paths, performs recovery, and stops at a deterministic snapshot barrier before any build. Success in this mode is exit 0 with empty stdout and stderr.
 

@@ -161,6 +161,7 @@ sys.exit(1 if pub.exists() else 0)
             assert any(expected in error for error in errors), (mode, errors)
         fixture_copy = base / "fixture-copy"
         shutil.copytree(ROOT / "cases", fixture_copy / "cases")
+        shutil.copytree(ROOT / "recovery", fixture_copy / "recovery")
         shutil.copyfile(ROOT / "manifest.json", fixture_copy / "manifest.json")
         (fixture_copy / "cases" / SUCCESS / "source.bmark").write_text("changed")
         marker = base / "started"
