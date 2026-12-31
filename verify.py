@@ -17,6 +17,7 @@ for command in [
     ("-m", "unittest", "discover", "-s", "ir-contract"),
     ("acceptance/compare.py", "--self-test"),
     ("acceptance/run.py", "--self-test"),
+    ("-m", "unittest", "host-checks/test_compare_hosts.py"),
 ]:
     subprocess.run([sys.executable, "-B", *command], cwd=root, check=True)
 subprocess.run(["node", "render-contract/test-accessibility.cjs"], cwd=root, check=True)
