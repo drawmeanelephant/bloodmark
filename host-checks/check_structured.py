@@ -61,7 +61,7 @@ def main(binary):
         page.write_text(source.replace("level: 1", "level: 2"))
         inspect(content, "level", "EHEADING")
 
-        page.write_text(source.replace("Pony {}", 'Markdown { text: "Unsupported" }'))
+        page.write_text(source.replace("Pony {}", 'Text { text: "Unsupported" }'))
         inspect(content, "unsupported", "ETYPE")
         page.write_text(source.replace("After", "<em>&"))
         if b"<p>&lt;em&gt;&amp;" not in inspect(content, "escape")["html.html"]:
