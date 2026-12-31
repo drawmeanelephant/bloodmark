@@ -27,9 +27,101 @@
     "inline": [{"kind":"strong","children":[{"kind":"text","text":"firm"}]}],
     "html": "<strong>firm</strong>"
   },
-  {"name":"line-ending","source":"one\ntwo","status":"reject","error":"InlineMarkdown forbids line endings"},
-  {"name":"raw-html","source":"<b>unsafe</b>","status":"reject","error":"InlineMarkdown forbids raw HTML"},
-  {"name":"link","source":"[label](https://example.test/)","status":"reject","error":"InlineMarkdown forbids links"},
-  {"name":"image","source":"![alt](asset:image.png)","status":"reject","error":"InlineMarkdown forbids images"},
-  {"name":"unresolved-reference","source":"[label][missing]","status":"reject","error":"InlineMarkdown forbids complete unresolved reference links"}
+  {
+    "name": "escapes-and-merged-text",
+    "source": "Café &amp; \\*literal\\* \\[brackets\\]",
+    "status": "accept",
+    "inline": [{"kind":"text","text":"Café & *literal* [brackets]"}],
+    "html": "Café &amp; *literal* [brackets]"
+  },
+  {
+    "name": "line-ending",
+    "source": "one\ntwo",
+    "status": "reject",
+    "diagnostic": {
+      "code": "ESYNTAX",
+      "message": "InlineMarkdown forbids line endings",
+      "markdown_start": 3,
+      "markdown_end": 4,
+      "markdown_span_text": "\n",
+      "start": 241,
+      "end": 243,
+      "span_text": "\\n"
+    }
+  },
+  {
+    "name": "raw-html",
+    "source": "<b>unsafe</b>",
+    "status": "reject",
+    "diagnostic": {
+      "code": "EHTML",
+      "message": "InlineMarkdown forbids raw HTML",
+      "markdown_start": 0,
+      "markdown_end": 3,
+      "markdown_span_text": "<b>",
+      "start": 238,
+      "end": 241,
+      "span_text": "<b>"
+    }
+  },
+  {
+    "name": "link",
+    "source": "[label](https://example.test/)",
+    "status": "reject",
+    "diagnostic": {
+      "code": "ELINK",
+      "message": "InlineMarkdown forbids links",
+      "markdown_start": 0,
+      "markdown_end": 30,
+      "markdown_span_text": "[label](https://example.test/)",
+      "start": 238,
+      "end": 268,
+      "span_text": "[label](https://example.test/)"
+    }
+  },
+  {
+    "name": "image",
+    "source": "![alt](asset:image.png)",
+    "status": "reject",
+    "diagnostic": {
+      "code": "ELINK",
+      "message": "InlineMarkdown forbids images",
+      "markdown_start": 0,
+      "markdown_end": 23,
+      "markdown_span_text": "![alt](asset:image.png)",
+      "start": 238,
+      "end": 261,
+      "span_text": "![alt](asset:image.png)"
+    }
+  },
+  {
+    "name": "unresolved-reference",
+    "source": "[label][missing]",
+    "status": "reject",
+    "diagnostic": {
+      "code": "ELINK",
+      "message": "InlineMarkdown forbids complete unresolved reference links",
+      "markdown_start": 0,
+      "markdown_end": 16,
+      "markdown_span_text": "[label][missing]",
+      "start": 238,
+      "end": 254,
+      "span_text": "[label][missing]"
+    }
+  },
+  {
+    "name": "multibyte-link",
+    "source": "雪 [label](https://example.test/)",
+    "status": "reject",
+    "diagnostic": {
+      "code": "ELINK",
+      "message": "InlineMarkdown forbids links",
+      "markdown_start": 4,
+      "markdown_end": 34,
+      "markdown_span_text": "[label](https://example.test/)",
+      "start": 242,
+      "end": 272,
+      "span_text": "[label](https://example.test/)"
+    }
+  }
 ]
