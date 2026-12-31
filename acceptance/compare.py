@@ -9,6 +9,9 @@ import shutil
 import tempfile
 from pathlib import Path
 
+import recovery_tree
+import recovery_verify
+
 ROOT = Path(__file__).resolve().parent
 CASE_FILES = {
     "01-success": ("status.json", "body.json", "dependencies.json", "sources.json", "provenance.json", "html.html"),
@@ -74,6 +77,94 @@ def compare(actual: Path, root: Path = ROOT) -> list[str]:
     return errors
 
 
+def recovery_invocation_path(actual: Path, scenario: dict, step_index: int, invocation: dict) -> Path:
+    return (actual / scenario["id"] / "steps" /
+            f"{step_index:02d}-{invocation['id']}" / "invocation.json")
+
+
+def expected_recovery_record(scenario: dict, invocation: dict) -> dict:
+    expected = invocation["expected"]
+    return {
+        "artifacts": expected["artifacts"],
+        "content": expected["content"],
+        "invocation_id": invocation["id"],
+        "logical_outcome": expected["logical_outcome"],
+        "raw_exit_code": expected["raw_exit_code"],
+        "scenario_id": scenario["id"],
+        "stderr_hex": expected["stderr_hex"],
+        "stdout_hex": expected["stdout_hex"],
+        "trace_hex": recovery_verify.canonical_bytes(expected["trace"]).hex(),
+        "trees": expected["trees"],
+    }
+
+
+def compare_recovery(actual: Path, root: Path = ROOT) -> list[str]:
+    errors = verify_manifest(root)
+    if errors:
+        return errors
+    try:
+        _, document = recovery_verify.load_fixtures(root)
+        scenarios = document["scenarios"]
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return [f"invalid recovery fixtures: {exc}"]
+    if actual.is_symlink() or not actual.is_dir():
+        return [f"recovery actual output directory does not exist or is unsafe: {actual}"]
+    try:
+        snapshot = recovery_tree.capture(actual)
+    except OSError as exc:
+        return [f"could not capture recovery actual output: {exc}"]
+    if snapshot is None or snapshot.get("type") != "directory":
+        return [f"recovery actual output is not a real directory: {actual}"]
+    expected_entries = {}
+    records = []
+    for scenario in scenarios:
+        for step_index, step in enumerate(scenario["steps"]):
+            invocation = step["invocation"]
+            path = recovery_invocation_path(actual, scenario, step_index, invocation)
+            relative = path.relative_to(actual).as_posix()
+            for directory in (path.parent, path.parent.parent, path.parent.parent.parent):
+                expected_entries[directory.relative_to(actual).as_posix()] = "directory"
+            expected_entries[relative] = "file"
+            records.append((scenario, invocation, path))
+    actual_entries = {node["path"]: node["type"] for node in snapshot["entries"]}
+    if actual_entries != expected_entries:
+        errors.append(f"recovery output inventory differs: expected {sorted(expected_entries)}, got {sorted(actual_entries)}")
+    for scenario, invocation, path in records:
+        relative = path.relative_to(actual).as_posix()
+        if actual_entries.get(relative) != "file":
+            continue
+        try:
+            raw = path.read_bytes()
+            value = json.loads(raw.decode("utf-8"), object_pairs_hook=recovery_verify.unique_object)
+            canonical = recovery_verify.canonical_bytes(value)
+        except (OSError, UnicodeDecodeError, ValueError) as exc:
+            errors.append(f"{scenario['id']}: invalid invocation record: {exc}")
+            continue
+        if raw != canonical:
+            errors.append(f"{scenario['id']}: noncanonical invocation record")
+        if not isinstance(value, dict):
+            errors.append(f"{scenario['id']}: invocation record is not an object")
+            continue
+        expected = expected_recovery_record(scenario, invocation)
+        if value != expected:
+            if set(value) != set(expected):
+                errors.append(f"{scenario['id']}: invocation fields differ")
+            for key in sorted(set(value) & set(expected)):
+                if value[key] != expected[key]:
+                    errors.append(f"{scenario['id']}: {key} differs")
+    return errors
+
+
+def write_expected_recovery(actual: Path, document: dict) -> None:
+    """Write oracle-shaped actual output for comparator mutation tests."""
+    for scenario in document["scenarios"]:
+        for step_index, step in enumerate(scenario["steps"]):
+            invocation = step["invocation"]
+            path = recovery_invocation_path(actual, scenario, step_index, invocation)
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(recovery_verify.canonical_bytes(expected_recovery_record(scenario, invocation)))
+
+
 def self_test() -> None:
     assert not verify_manifest()
     with tempfile.TemporaryDirectory() as tmp:
@@ -125,16 +216,73 @@ def self_test() -> None:
     print("acceptance comparator self-tests passed")
 
 
+def recovery_self_test() -> None:
+    _, document = recovery_verify.load_fixtures()
+    with tempfile.TemporaryDirectory() as temp:
+        base = Path(temp)
+        actual = base / "actual"
+        write_expected_recovery(actual, document)
+        assert not compare_recovery(actual), compare_recovery(actual)
+        scenario = document["scenarios"][0]
+        invocation = scenario["steps"][0]["invocation"]
+        path = recovery_invocation_path(actual, scenario, 0, invocation)
+        original = path.read_bytes()
+
+        def mutate(change, expected: str) -> None:
+            value = json.loads(original)
+            change(value)
+            path.write_bytes(recovery_verify.canonical_bytes(value))
+            errors = compare_recovery(actual)
+            assert any(expected in error for error in errors), (expected, errors)
+            path.write_bytes(original)
+
+        mutate(lambda value: value.update(raw_exit_code=2), "raw_exit_code differs")
+        mutate(lambda value: value.update(logical_outcome="host-error"), "logical_outcome differs")
+        mutate(lambda value: value.update(trace_hex="00"), "trace_hex differs")
+        mutate(lambda value: value.update(stdout_hex="00"), "stdout_hex differs")
+        mutate(lambda value: value.update(scenario_id="changed"), "scenario_id differs")
+        mutate(lambda value: value["trees"].update(O=recovery_tree.empty_directory()), "trees differs")
+        path.write_bytes(json.dumps(json.loads(original), indent=2).encode() + b"\n")
+        assert any("noncanonical" in error for error in compare_recovery(actual))
+        path.write_bytes(original)
+        extra = actual / "extra"
+        extra.write_bytes(b"extra")
+        assert any("inventory differs" in error for error in compare_recovery(actual))
+        extra.unlink()
+        path.unlink()
+        assert any("inventory differs" in error for error in compare_recovery(actual))
+        oracle = base / "oracle.json"
+        oracle.write_bytes(original)
+        path.symlink_to(oracle)
+        assert any("inventory differs" in error for error in compare_recovery(actual))
+        path.unlink()
+        path.write_bytes(original)
+        assert not compare_recovery(actual)
+    print("recovery comparator self-tests passed")
+
+
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--actual", type=Path)
+    outputs = parser.add_mutually_exclusive_group()
+    outputs.add_argument("--actual", type=Path)
+    outputs.add_argument("--recovery-actual", type=Path)
     parser.add_argument("--self-test", action="store_true")
     args = parser.parse_args()
     if args.self_test:
         self_test()
+        recovery_self_test()
+        return 0
+    if args.recovery_actual is not None:
+        errors = verify_manifest() or compare_recovery(args.recovery_actual)
+        if errors:
+            print("recovery acceptance comparison failed:")
+            for error in errors:
+                print(f"- {error}")
+            return 1
+        print("recovery acceptance comparison passed")
         return 0
     if args.actual is None:
-        parser.error("provide --actual or --self-test")
+        parser.error("provide --actual, --recovery-actual, or --self-test")
     errors = verify_manifest() or compare(args.actual)
     if errors:
         print("acceptance comparison failed:")

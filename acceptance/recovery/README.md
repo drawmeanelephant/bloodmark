@@ -14,7 +14,22 @@ After the setup in [the repository verification guide](../../README.md#verify-th
 /tmp/bloodmark-checks/bin/python acceptance/recovery_verify.py
 ```
 
-The scenario runner and comparator changes are intentionally not implemented in this pack. The schema has structural places for later build and concurrent steps, but the current semantic verifier accepts only the eight reviewed recovery-only invocations below. Later packs must extend the schema, expectations, verifier, and independent review together.
+The existing acceptance runner and comparator now implement this startup pack. The schema has structural places for later build and concurrent steps, but the current semantic verifier accepts only the eight reviewed recovery-only invocations below. Later packs must extend the schema, expectations, verifier, runner, and independent review together.
+
+### Running the startup pack
+
+After the repository setup, run an adapter and then compare its actual output from the repository root:
+
+```sh
+/tmp/bloodmark-checks/bin/python acceptance/run.py --recovery-actual /tmp/recovery-actual -- /path/to/adapter [adapter arguments]
+/tmp/bloodmark-checks/bin/python acceptance/compare.py --recovery-actual /tmp/recovery-actual
+```
+
+The actual path must be fresh and must not overlap fixture data. Fixtures are verified before output creation or adapter invocation. Each scenario gets a persistent workspace for its ordered steps; this pack has one recovery-only step with empty content and artifact directories. The runner passes the standard adapter arguments plus the recovery mode, scenario and invocation IDs, fault point, and trace-file arguments documented above.
+
+Actual output is stored at `SCENARIO/steps/00-recover/invocation.json`. Each canonical record contains `artifacts`, `content`, `invocation_id`, `logical_outcome`, `raw_exit_code`, `scenario_id`, `stderr_hex`, `stdout_hex`, `trace_hex`, and `trees`. The runner derives the logical outcome from the raw exit status and stderr rather than copying the expectation. `trace_hex` is the exact trace-file byte stream; the comparator independently derives the expected bytes from the canonical `trace` array. Complete actual inventories and every record field are compared, including content, artifacts, and all `O`/`S`/`B` trees.
+
+`acceptance/run.py --self-test` and `acceptance/compare.py --self-test` exercise both CLIs with an independent fake recovery adapter. Mutations cover trees, streams, traces, outcomes, build events, symlinks, missing traces, timeouts, extra or missing paths, noncanonical records, and invalid fixtures. These are harness tests only: the fake lock and recovery operations are not real host lock, signal, compiler, or conformance evidence.
 
 ## Canonical encoding and traces
 
