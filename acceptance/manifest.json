@@ -62,13 +62,13 @@
     },
     {
       "path": "recovery/BUILD.md",
-      "size": 5133,
-      "sha256": "6a28ce283e2436c6459df8f456d37f03881edfd0ad254823b7fc56a9675533da"
+      "size": 5263,
+      "sha256": "e9cb6f83df9f87992cc890877bcb992fcccef86ebd65fe1c8424a31f678b1a0e"
     },
     {
       "path": "recovery/README.md",
-      "size": 9821,
-      "sha256": "9c22b15ee4dc71594746114b68f295d64b283410f53094a677d72f5720979524"
+      "size": 10561,
+      "sha256": "e83de0e2b2a93634934ce827127dccaa08fd4805086e2f04dbbd90e45488052e"
     },
     {
       "path": "recovery/REVIEW.md",
