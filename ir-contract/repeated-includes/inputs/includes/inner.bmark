@@ -1,0 +1,6 @@
+const FRAGMENT: Fragment = Fragment {
+  needs: [],
+  body: [
+    Paragraph { content: [Text { text: "Inner." }] },
+  ],
+}

@@ -1,0 +1,7 @@
+const FRAGMENT: Fragment = Fragment {
+  needs: ["include:includes/inner.bmark"],
+  body: [
+    Paragraph { content: [Text { text: "Outer." }] },
+    Include { path: "includes/inner.bmark" },
+  ],
+}

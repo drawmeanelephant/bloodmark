@@ -1,0 +1,15 @@
+const DOCUMENT: Document = Document {
+  id: "citations",
+  title: "Citations",
+  needs: ["source:zeta"],
+  sources: [
+    Source { id: "zeta", title: "Zeta title", author: "Zeta Author", url: "https://example.test/zeta" },
+    Source { id: "alpha", title: "Alpha title", author: "Alpha Author", url: "https://example.test/alpha" },
+  ],
+  body: [
+    Heading { level: 1, id: "citations", text: "Citations" },
+    Paragraph { content: [Text { text: "Start " }, Cite { source: "zeta" }, Text { text: " and note" }, Note { id: "second" }, Text { text: ", again" }, Note { id: "first" }, Text { text: " plus " }, Cite { source: "zeta" }, Text { text: "." }] },
+    Footnote { id: "first", text: "First note." },
+    Footnote { id: "second", text: "Second note." },
+  ],
+}

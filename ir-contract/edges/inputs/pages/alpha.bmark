@@ -1,0 +1,9 @@
+const DOCUMENT: Document = Document {
+  id: "alpha",
+  title: "Alpha",
+  needs: ["page:main"],
+  body: [
+    Heading { level: 1, id: "alpha", text: "Alpha" },
+    Paragraph { content: [Text { text: "Back " }, Wiki { target: "main", label: "Main" }, Text { text: "." }] },
+  ],
+}
