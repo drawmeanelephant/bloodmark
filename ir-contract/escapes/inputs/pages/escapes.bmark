@@ -1,0 +1,9 @@
+const DOCUMENT: Document = Document {
+  id: "escapes",
+  title: "Escapes",
+  needs: [],
+  body: [
+    Heading { level: 1, id: "escapes", text: "Escapes" },
+    Paragraph { content: [Text { text: "q\" b\\ t\t r\r n\n d\u{24}" }, Text { text: "" }, Text { text: " café 雪😀" }] },
+  ],
+}
