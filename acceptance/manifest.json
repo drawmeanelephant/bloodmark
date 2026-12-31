@@ -56,14 +56,29 @@
       "sha256": "c3453d183f59d61c382258797d8ccf32d902a678d2eec9d33d54d9bc87514e6a"
     },
     {
+      "path": "recovery/BUILD-REVIEW.md",
+      "size": 3268,
+      "sha256": "c9bcb717d10dc0e9bd83c8099ed6d7521b282138fccbabd2686323ad0d488c18"
+    },
+    {
+      "path": "recovery/BUILD.md",
+      "size": 5133,
+      "sha256": "6a28ce283e2436c6459df8f456d37f03881edfd0ad254823b7fc56a9675533da"
+    },
+    {
       "path": "recovery/README.md",
-      "size": 8830,
-      "sha256": "bfa0ea8d06cc208367034d56c9be8a3b55bca47f3c07403331af9c8f34c80bef"
+      "size": 9821,
+      "sha256": "9c22b15ee4dc71594746114b68f295d64b283410f53094a677d72f5720979524"
     },
     {
       "path": "recovery/REVIEW.md",
       "size": 2832,
       "sha256": "1bf7f4ae802fc89cebf12380712d90ccd133a7d171425ac3ac547253948e2f16"
+    },
+    {
+      "path": "recovery/build-scenarios.json",
+      "size": 3564,
+      "sha256": "e2937298794869de5e4c65ed2d4c2eed0acf7a88264eae2d062f5af2701298b0"
     },
     {
       "path": "recovery/scenarios.json",

@@ -1,12 +1,16 @@
 # Recovery startup fixtures
 
-Status: candidate fixture pack with independent review approval on 2026-12-31. This pack covers only the eight defensive startup-presence states in recovery-only mode. It does not cover clean builds, content failures, commit faults, interruption, invalid path types, or concurrent publishers. It is not compiler conformance evidence and does not freeze the recovery contract.
+Status: candidate fixture pack with independent review approval on 2026-12-31. This pack covers only the eight defensive startup-presence states in recovery-only mode. It does not cover content failures, commit faults, interruption, invalid path types, or concurrent publishers. It is not compiler conformance evidence and does not freeze the recovery contract.
+
+A separate [clean publication fixture pack](BUILD.md) with [independent approval](BUILD-REVIEW.md) covers clean first publication and clean replacement. Its build manifest is a **non-active candidate overlay**: it is hash-verified but is not loaded as scenario input by the active runner or comparator. The following implementation slice will load this reviewed file separately in the existing runner and comparator; until that activation, it provides no executed acceptance coverage.
 
 ## Files and verification
 
 - `schema.json` is the Draft 2020-12 structural schema for `bloodmark-recovery-scenarios/1`.
 - `scenarios.json` contains the eight hand-authored startup expectations.
+- `build-scenarios.json` contains the separate clean-build candidate expectations documented in [BUILD.md](BUILD.md).
 - `../recovery_verify.py` checks canonical bytes, schema structure, typed trees, and expectations derived independently from the startup table. Its mutation tests reject changed trees, traces, outcomes, provenance, and noncanonical encodings.
+- `../recovery_build_verify.py` independently checks the clean-build manifest without changing the active startup runner.
 
 After the setup in [the repository verification guide](../../README.md#verify-the-contracts), run from the repository root:
 
@@ -14,7 +18,7 @@ After the setup in [the repository verification guide](../../README.md#verify-th
 /tmp/bloodmark-checks/bin/python acceptance/recovery_verify.py
 ```
 
-The existing acceptance runner and comparator now implement this startup pack. The schema has structural places for later build and concurrent steps, but the current semantic verifier accepts only the eight reviewed recovery-only invocations below. Later packs must extend the schema, expectations, verifier, runner, and independent review together.
+The existing acceptance runner and comparator now implement this startup pack. The schema has structural places for later build and concurrent steps, but the current semantic verifier accepts only the eight reviewed recovery-only invocations below. Later packs must extend the schema, expectations, verifier, runner, and independent review together before activation. A separate reviewed manifest may stage a pack as a non-active candidate overlay under [the acceptance protocol](../README.md#versioned-scenarios-and-persistent-workspaces); activation must explicitly load that manifest rather than silently skip it.
 
 ### Running the startup pack
 
@@ -33,7 +37,7 @@ Actual output is stored at `SCENARIO/steps/00-recover/invocation.json`. Each can
 
 ## Canonical encoding and traces
 
-Both JSON files use the IR canonical serialization: UTF-8, object keys sorted by unsigned UTF-8 bytes, compact separators, and one final LF. Hex fields contain lowercase hexadecimal with two digits per byte.
+All scenario JSON files use the IR canonical serialization: UTF-8, object keys sorted by unsigned UTF-8 bytes, compact separators, and one final LF. Hex fields contain lowercase hexadecimal with two digits per byte.
 
 The earlier protocol prose listed trace object fields as `sequence`, `event`, `operation`. That order conflicts with canonical key sorting. The corrected canonical field order is **`event`, `operation`, `sequence`**. Array order, not object-key order, records chronology. This clarification is part of the fixture review.
 
@@ -78,8 +82,8 @@ With its final LF, that record is pinned by `stderr_hex`. Host-record field orde
 
 | Tree | Entries |
 |---|---|
-| `O0` and `B0` | `empty-old/`; `nested/`; `nested/old.bin` = `00ff0a`; `old.txt` = `6f6c64206f757470750a` (`old output\n`). |
-| `O1` | `empty-new/`; `nested/`; `nested/new.bin` = `fe00ff`; `new.txt` = `6e6577206f757470750a` (`new output\n`). |
+| `O0` and `B0` | `empty-old/`; `nested/`; `nested/old.bin` = `00ff0a`; `old.txt` = `6f6c64206f75747075740a` (`old output\n`). |
+| `O1` | `empty-new/`; `nested/`; `nested/new.bin` = `fe00ff`; `new.txt` = `6e6577206f75747075740a` (`new output\n`). |
 | `S1` | `empty-stage/`; `new.txt` = `6e65772073746167650a` (`new stage\n`); `partial.bin` = `00ff`. |
 
 ## Startup expectations
