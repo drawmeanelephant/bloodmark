@@ -1,0 +1,63 @@
+{
+  "name": "source-map",
+  "kind": "accept",
+  "exit_code": 0,
+  "page": {
+    "id": "source-map",
+    "title": "Source map",
+    "output_path": "source-map/index.html",
+    "url": "/source-map/"
+  },
+  "recipe": {
+    "text": "Prépare.\nAjoute @flour{200%g\n",
+    "literal_span": {
+      "path": "source.bmark",
+      "start": 187,
+      "end": 221,
+      "span_text": "\"Prépare.\\nAjoute @flour{200%g\\n\""
+    },
+    "adapter_markdown_path": "expected/adapter.md",
+    "facet_path": "expected/facet.json",
+    "node_path": "expected/recipe-node.json",
+    "html_path": "expected/page.html",
+    "recipe_ref_edges": []
+  },
+  "mapping_checks": [
+    {
+      "decoded_start": 2,
+      "decoded_end": 4,
+      "start": 190,
+      "end": 192,
+      "span_text": "é"
+    },
+    {
+      "decoded_start": 9,
+      "decoded_end": 10,
+      "start": 197,
+      "end": 199,
+      "span_text": "\\n"
+    },
+    {
+      "decoded_start": 23,
+      "decoded_end": 24,
+      "start": 212,
+      "end": 213,
+      "span_text": "{"
+    }
+  ],
+  "diagnostics": [
+    {
+      "code": "WRECIPE",
+      "path": "source.bmark",
+      "start": 212,
+      "end": 213,
+      "message": "boris-cooklang-seam-v1: unclosed-braces: unclosed `{` (no `}` on the line)",
+      "span_text": "{",
+      "origin": "adapter-warning",
+      "adapter_line": 2,
+      "adapter_column": 14,
+      "decoded_start": 23,
+      "decoded_end": 24
+    }
+  ]
+}

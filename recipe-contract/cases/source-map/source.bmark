@@ -1,0 +1,9 @@
+const DOCUMENT: Document = Document {
+  id: "source-map",
+  title: "Source map",
+  needs: [],
+  body: [
+    Heading { level: 1, id: "source-map", text: "Source map" },
+    Recipe { text: "Prépare.\nAjoute @flour{200%g\n" },
+  ],
+}

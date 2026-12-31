@@ -1,0 +1,9 @@
+const DOCUMENT: Document = Document {
+  id: "sauce-use",
+  title: "Sauce use",
+  needs: ["page:sauces/hollandaise"],
+  body: [
+    Heading { level: 1, id: "sauce-use", text: "Sauce use" },
+    Recipe { text: "Pour over with @./sauces/hollandaise{150%g}.\n" },
+  ],
+}

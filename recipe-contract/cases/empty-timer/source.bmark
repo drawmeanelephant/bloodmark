@@ -1,0 +1,9 @@
+const DOCUMENT: Document = Document {
+  id: "empty-timer",
+  title: "Empty timer",
+  needs: [],
+  body: [
+    Heading { level: 1, id: "empty-timer", text: "Empty timer" },
+    Recipe { text: "Rest for ~{}.\n" },
+  ],
+}

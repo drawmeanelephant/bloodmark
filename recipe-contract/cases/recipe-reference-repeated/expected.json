@@ -1,0 +1,66 @@
+{
+  "name": "recipe-reference-repeated",
+  "kind": "accept",
+  "exit_code": 0,
+  "page": {
+    "id": "repeated",
+    "title": "Repeated reference",
+    "output_path": "repeated/index.html",
+    "url": "/repeated/"
+  },
+  "needs": [
+    "page:sauces/hollandaise"
+  ],
+  "recipe": {
+    "text": "Pour over with @./sauces/hollandaise{150%g} and @./sauces/hollandaise{50%g}.\n",
+    "literal_span": {
+      "path": "source.bmark",
+      "start": 224,
+      "end": 304,
+      "span_text": "\"Pour over with @./sauces/hollandaise{150%g} and @./sauces/hollandaise{50%g}.\\n\""
+    },
+    "adapter_markdown_path": "expected/adapter.md",
+    "facet_path": "expected/facet.json",
+    "node_path": "expected/recipe-node.json",
+    "html_path": "expected/page.html",
+    "dependencies_path": "expected/dependencies.json",
+    "sources_path": "expected/sources.json",
+    "recipe_ref_edges": [
+      {
+        "from": {
+          "kind": "page",
+          "id": "repeated"
+        },
+        "relation": "recipe_ref",
+        "to": {
+          "kind": "page",
+          "id": "sauces/hollandaise"
+        },
+        "at": {
+          "path": "source.bmark",
+          "start": 224,
+          "end": 304
+        },
+        "include_chain": []
+      },
+      {
+        "from": {
+          "kind": "page",
+          "id": "repeated"
+        },
+        "relation": "recipe_ref",
+        "to": {
+          "kind": "page",
+          "id": "sauces/hollandaise"
+        },
+        "at": {
+          "path": "source.bmark",
+          "start": 224,
+          "end": 304
+        },
+        "include_chain": []
+      }
+    ]
+  },
+  "diagnostics": []
+}
