@@ -41,7 +41,7 @@ The comparator verifies `manifest.json` first: it covers every fixture file by r
 
 ## Recovery scenario protocol — candidate
 
-The [independent static review](RECOVERY-REVIEW.md) found that the starter runner could not yet express the required recovery gates. The independently approved resolutions are candidate requirements in `PUBLICATION-CONTRACT.md`. The first [recovery-only startup fixture pack](recovery/README.md) has independent fixture approval; the scenario runner, comparator changes, and remaining fixture packs are not yet implemented. Before issue #3 can close, extend the existing `acceptance/run.py` and `acceptance/compare.py`; do not create a separate parity system.
+The [independent static review](RECOVERY-REVIEW.md) found that the starter runner could not yet express the required recovery gates. The independently approved resolutions are candidate requirements in `PUBLICATION-CONTRACT.md`. The first [recovery-only startup fixture pack](recovery/README.md) has independent fixture approval and an implemented, mutation-tested startup runner and comparator. The remaining fixture packs and their runner support are not yet implemented. Before issue #3 can close, extend the existing `acceptance/run.py` and `acceptance/compare.py`; do not create a separate parity system.
 
 ### Versioned scenarios and persistent workspaces
 

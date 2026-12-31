@@ -12,6 +12,8 @@ import tempfile
 from pathlib import Path
 
 import compare
+import recovery_tree
+import recovery_verify
 
 ROOT = Path(__file__).resolve().parent
 SUCCESS = "01-success"
@@ -121,6 +123,263 @@ def run_adapter(command: list[str], actual: Path, root: Path = ROOT, timeout: fl
     return errors
 
 
+def recovery_logical_outcome(exit_code: int | None, stderr: bytes) -> str:
+    if exit_code == 0:
+        return "success"
+    if exit_code == 1:
+        return "content-failure"
+    if exit_code == 2:
+        try:
+            record = json.loads(stderr)
+            kind = record["kind"]
+        except (ValueError, KeyError, TypeError):
+            return "unclassified"
+        if kind in ("host-error", "recovery-error", "lock-contention"):
+            return kind
+    return "unclassified"
+
+
+def run_recovery(command: list[str], actual: Path, root: Path = ROOT,
+                 timeout: float = TIMEOUT_SECONDS) -> list[str]:
+    errors = compare.verify_manifest(root)
+    if errors:
+        return errors
+    try:
+        _, document = recovery_verify.load_fixtures(root)
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        return [f"invalid recovery fixtures: {exc}"]
+    if not command:
+        return ["recovery adapter command must be nonempty"]
+    if actual.exists() or actual.is_symlink():
+        return [f"actual output path already exists: {actual}"]
+    resolved = actual.resolve()
+    fixture_roots = [(root / "cases").resolve(), (root / "recovery").resolve()]
+    if any(resolved == fixture or fixture in resolved.parents or resolved in fixture.parents
+           for fixture in fixture_roots):
+        return [f"actual output overlaps fixture data: {actual}"]
+    try:
+        actual.mkdir(parents=True, exist_ok=False)
+    except OSError as exc:
+        return [f"could not create actual output directory: {exc}"]
+    for scenario in document["scenarios"]:
+        scenario_id = scenario["id"]
+        with tempfile.TemporaryDirectory(prefix=f"bloodmark-recovery-{scenario_id}-") as temp:
+            work = Path(temp)
+            output = work / "output"
+            output.mkdir()
+            publication = output / "site"
+            stage = output / ".site.bloodmark-stage"
+            backup = output / ".site.bloodmark-backup"
+            for key, path in (("O", publication), ("S", stage), ("B", backup)):
+                recovery_tree.materialize(scenario["initial"][key], path)
+            content = work / "content"
+            artifacts = work / "artifacts"
+            content.mkdir()
+            artifacts.mkdir()
+            for step_index, step in enumerate(scenario["steps"]):
+                invocation = step["invocation"]
+                invocation_id = invocation["id"]
+                trace = work / f"trace-{step_index}-{invocation_id}.json"
+                try:
+                    proc = subprocess.run(
+                        [*command, *invocation["adapter_args"],
+                         "--content-root", str(content), "--output-dir", str(artifacts),
+                         "--publication-dir", str(publication),
+                         "--recovery-mode", invocation["mode"],
+                         "--scenario-id", scenario_id,
+                         "--invocation-id", invocation_id,
+                         "--fault-point", invocation["fault_point"],
+                         "--trace-file", str(trace)],
+                        cwd=work, stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                        check=False, timeout=timeout,
+                    )
+                    exit_code = proc.returncode
+                    stdout = proc.stdout
+                    stderr = proc.stderr
+                except subprocess.TimeoutExpired as exc:
+                    exit_code = None
+                    stdout = exc.stdout or b""
+                    stderr = exc.stderr or b""
+                    errors.append(f"{scenario_id}/{invocation_id}: adapter timed out")
+                except OSError as exc:
+                    exit_code = None
+                    stdout = b""
+                    stderr = b""
+                    errors.append(f"{scenario_id}/{invocation_id}: adapter failed to run: {exc}")
+                if exit_code not in (None, 0, 1, 2):
+                    errors.append(f"{scenario_id}/{invocation_id}: unexpected adapter exit {exit_code}")
+                try:
+                    trace_mode = trace.lstat().st_mode
+                    trace_raw = trace.read_bytes() if stat.S_ISREG(trace_mode) else None
+                except OSError:
+                    trace_raw = None
+                if trace_raw is None:
+                    errors.append(f"{scenario_id}/{invocation_id}: missing or unsafe trace file")
+                record = {
+                    "artifacts": recovery_tree.capture(artifacts),
+                    "content": recovery_tree.capture(content),
+                    "invocation_id": invocation_id,
+                    "logical_outcome": recovery_logical_outcome(exit_code, stderr),
+                    "raw_exit_code": exit_code,
+                    "scenario_id": scenario_id,
+                    "stderr_hex": stderr.hex(),
+                    "stdout_hex": stdout.hex(),
+                    "trace_hex": trace_raw.hex() if trace_raw is not None else None,
+                    "trees": {
+                        "O": recovery_tree.capture(publication),
+                        "S": recovery_tree.capture(stage),
+                        "B": recovery_tree.capture(backup),
+                    },
+                }
+                path = compare.recovery_invocation_path(actual, scenario, step_index, invocation)
+                path.parent.mkdir(parents=True, exist_ok=True)
+                path.write_bytes(recovery_verify.canonical_bytes(record))
+    return errors
+
+
+def recovery_self_test() -> None:
+    with tempfile.TemporaryDirectory() as temp:
+        base = Path(temp)
+        adapter = base / "reference_recovery.py"
+        adapter.write_text('''import argparse, json, os, pathlib, shutil, stat, sys, time
+p=argparse.ArgumentParser()
+p.add_argument("--content-root", required=True)
+p.add_argument("--output-dir", required=True)
+p.add_argument("--publication-dir", required=True)
+p.add_argument("--recovery-mode", required=True)
+p.add_argument("--scenario-id", required=True)
+p.add_argument("--invocation-id", required=True)
+p.add_argument("--fault-point", required=True)
+p.add_argument("--trace-file", required=True)
+p.add_argument("--mutate", default="")
+a=p.parse_args()
+O=pathlib.Path(a.publication_dir)
+S=O.parent/("."+O.name+".bloodmark-stage")
+B=O.parent/("."+O.name+".bloodmark-backup")
+artifacts=pathlib.Path(a.output_dir)
+trace_path=pathlib.Path(a.trace_file)
+events=[]
+def write_trace():
+ trace_path.write_text(json.dumps(events,sort_keys=True,separators=(",",":"))+"\\n")
+def emit(event,operation):
+ events.append({"sequence":len(events),"event":event,"operation":operation})
+ write_trace()
+def present(path):
+ try:
+  path.lstat(); return True
+ except FileNotFoundError:
+  return False
+def operation(name,action):
+ emit("operation-attempt",name); action(); emit("operation-complete",name)
+operation("lock-acquire",lambda:None)
+emit("operation-attempt","path-preflight")
+invalid=None
+for path in (O,S,B):
+ if present(path) and not stat.S_ISDIR(path.lstat().st_mode):
+  invalid="path-preflight"; break
+if invalid is None:
+ emit("operation-complete","path-preflight")
+code=0
+kind=None
+failure=None
+if invalid is not None:
+ code=2; kind="recovery-error"; failure=invalid
+elif not present(B):
+ if present(S): operation("stage-cleanup",lambda:shutil.rmtree(S))
+elif not present(O):
+ operation("restore-backup",lambda:os.rename(B,O))
+ if present(S): operation("stage-cleanup",lambda:shutil.rmtree(S))
+elif not present(S):
+ operation("backup-cleanup",lambda:shutil.rmtree(B))
+else:
+ emit("operation-attempt","unexpected-state")
+ code=2; kind="recovery-error"; failure="unexpected-state"
+if code==0:
+ emit("recovery-complete",None)
+if a.mutate=="tree":
+ if present(O) and O.is_dir():
+  (O/"mutant").write_bytes(b"mutant")
+ else:
+  O.mkdir(); (O/"mutant").write_bytes(b"mutant")
+elif a.mutate=="stdout":
+ print("noise")
+elif a.mutate=="trace":
+ emit("build-started",None)
+elif a.mutate=="build":
+ emit("build-started",None); (artifacts/"noise").write_bytes(b"noise")
+elif a.mutate=="symlink":
+ target=O.parent/"target"
+ if present(O): os.rename(O,target)
+ else: target.mkdir()
+ os.symlink(target,O)
+elif a.mutate=="missing-trace":
+ trace_path.unlink()
+elif a.mutate=="timeout":
+ time.sleep(2)
+elif a.mutate=="exit":
+ sys.exit(0 if code==2 else 2)
+if code==2:
+ if a.mutate=="stderr":
+  sys.stderr.buffer.write(b"{}\\n")
+ else:
+  record={"kind":kind,"operation":failure,"message":"recovery operation failed: "+failure}
+  sys.stderr.buffer.write(json.dumps(record,separators=(",",":")).encode()+b"\\n")
+sys.exit(code)
+''', encoding="utf-8")
+        command = [sys.executable, str(adapter)]
+        actual = base / "actual"
+        errors = run_recovery(command, actual)
+        assert not errors, errors
+        assert not compare.compare_recovery(actual), compare.compare_recovery(actual)
+        cli_actual = base / "cli-actual"
+        proc = subprocess.run(
+            [sys.executable, str(ROOT / "run.py"), "--recovery-actual", str(cli_actual), "--", *command],
+            capture_output=True, timeout=60, check=False,
+        )
+        assert proc.returncode == 0, proc.stderr.decode(errors="replace")
+        compared = subprocess.run(
+            [sys.executable, str(ROOT / "compare.py"), "--recovery-actual", str(cli_actual)],
+            capture_output=True, timeout=60, check=False,
+        )
+        assert compared.returncode == 0, compared.stderr.decode(errors="replace")
+        mutations = {
+            "tree": "trees differs",
+            "stdout": "stdout_hex differs",
+            "trace": "trace_hex differs",
+            "build": "artifacts differs",
+            "exit": "raw_exit_code differs",
+            "stderr": "stderr_hex differs",
+            "symlink": "trees differs",
+        }
+        for mode, expected in mutations.items():
+            mutated = base / f"actual-{mode}"
+            errors = run_recovery([*command, "--mutate", mode], mutated)
+            assert not errors, (mode, errors)
+            comparison = compare.compare_recovery(mutated)
+            assert any(expected in error for error in comparison), (mode, comparison)
+        for mode, expected in (("missing-trace", "trace file"), ("timeout", "timed out")):
+            errors = run_recovery([*command, "--mutate", mode], base / f"actual-{mode}",
+                                  timeout=0.2 if mode == "timeout" else 10)
+            assert any(expected in error for error in errors), (mode, errors)
+        marker = base / "started"
+        marker_adapter = base / "marker.py"
+        marker_adapter.write_text(f"from pathlib import Path; Path({str(marker)!r}).touch()")
+        existing = base / "existing"
+        existing.mkdir()
+        assert run_recovery([sys.executable, str(marker_adapter)], existing)
+        assert not marker.exists()
+        fixture_copy = base / "fixture-copy"
+        shutil.copytree(ROOT / "cases", fixture_copy / "cases")
+        shutil.copytree(ROOT / "recovery", fixture_copy / "recovery")
+        shutil.copyfile(ROOT / "manifest.json", fixture_copy / "manifest.json")
+        scenarios = fixture_copy / "recovery" / "scenarios.json"
+        scenarios.write_bytes(scenarios.read_bytes() + b" ")
+        invalid_actual = base / "invalid-recovery"
+        assert run_recovery([sys.executable, str(marker_adapter)], invalid_actual, fixture_copy)
+        assert not marker.exists() and not invalid_actual.exists()
+    print("recovery subprocess runner self-tests passed")
+
+
 def self_test() -> None:
     # Fake processes only exercise the harness; fixture bytes remain the expected oracle.
     with tempfile.TemporaryDirectory() as temp:
@@ -177,16 +436,32 @@ sys.exit(1 if pub.exists() else 0)
 def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--self-test", action="store_true")
-    parser.add_argument("--actual", type=Path, help="output directory to create")
+    outputs = parser.add_mutually_exclusive_group()
+    outputs.add_argument("--actual", type=Path, help="starter output directory to create")
+    outputs.add_argument("--recovery-actual", type=Path, help="recovery output directory to create")
     parser.add_argument("adapter", nargs=argparse.REMAINDER, help="adapter command, after --")
     args = parser.parse_args()
     if args.self_test:
         self_test()
+        recovery_self_test()
         print("acceptance subprocess runner self-tests passed")
         return 0
-    if args.actual is None or not args.adapter:
-        parser.error("provide --actual DIR and an adapter command after --")
     command = args.adapter[1:] if args.adapter and args.adapter[0] == "--" else args.adapter
+    if args.recovery_actual is not None:
+        if not command:
+            parser.error("provide --recovery-actual DIR and an adapter command after --")
+        errors = run_recovery(command, args.recovery_actual)
+        if not errors:
+            errors = compare.compare_recovery(args.recovery_actual)
+        if errors:
+            print("recovery acceptance run failed:")
+            for error in errors:
+                print(f"- {error}")
+            return 1
+        print("recovery acceptance run passed")
+        return 0
+    if args.actual is None or not command:
+        parser.error("provide --actual DIR and an adapter command after --")
     errors = run_adapter(command, args.actual)
     if not errors:
         errors = compare.compare(args.actual)

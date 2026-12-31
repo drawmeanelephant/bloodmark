@@ -335,14 +335,20 @@ def self_test(schema: dict, base: dict) -> None:
             raise FixtureError("manifest mutation passed")
 
 
-def main() -> int:
-    schema = load_canonical(CASES / "schema.json")
+def load_fixtures(root: Path = ROOT) -> tuple[dict, dict]:
+    cases = root / "recovery"
+    schema = load_canonical(cases / "schema.json")
     require(isinstance(schema, dict), "schema must be an object")
     Draft202012Validator.check_schema(schema)
-    scenarios = load_canonical(CASES / "scenarios.json")
+    scenarios = load_canonical(cases / "scenarios.json")
     validate_with_schema(schema, scenarios)
     validate_manifest(scenarios)
-    verify_fixture_manifest()
+    verify_fixture_manifest(root)
+    return schema, scenarios
+
+
+def main() -> int:
+    schema, scenarios = load_fixtures()
     self_test(schema, scenarios)
     print("8 recovery startup fixtures and mutation checks passed")
     return 0
