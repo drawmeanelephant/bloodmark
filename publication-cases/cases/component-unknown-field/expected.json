@@ -1,0 +1,21 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 223,
+      "end": 227,
+      "message": "unknown field \"tone\"",
+      "span_text": "tone"
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 326,
+      "end": 330,
+      "message": "unknown field \"zoom\"",
+      "span_text": "zoom"
+    }
+  ]
+}

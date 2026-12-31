@@ -225,7 +225,8 @@ def main() -> int:
         for error in errors:
             print(f"- {error}", file=sys.stderr)
         return 1
-    print("publication adapter passed all 10 cases")
+    count = len([path for path in (ROOT / "cases").iterdir() if path.is_dir()])
+    print(f"publication adapter passed all {count} cases")
     return 0
 
 

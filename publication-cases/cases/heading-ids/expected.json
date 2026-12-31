@@ -1,0 +1,10 @@
+{
+  "exit_code": 0,
+  "diagnostics": [],
+  "artifacts": [
+    "body.json",
+    "dependencies.json",
+    "sources.json"
+  ],
+  "page_path": "journal/ids/index.html"
+}

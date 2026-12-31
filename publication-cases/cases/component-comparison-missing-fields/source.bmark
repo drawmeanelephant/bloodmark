@@ -1,0 +1,1 @@
+const DOCUMENT: Document = Document { id: "journal/comparison-missing", title: "Comparison", needs: [], body: [Heading { level: 1, id: "comparison-missing", text: "Comparison" }, Comparison {}] }

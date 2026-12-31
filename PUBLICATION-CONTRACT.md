@@ -1,6 +1,6 @@
 # Blood Mark publication profile v1
 
-Candidate decisions for both hosts. The profile name is logical. Neither host currently promises a CLI flag for it. This contract leaves existing Boris discovery, graph exports and output behavior unchanged.
+Candidate decisions for both hosts. The logical profile identifier is `publication-v1`. Neither host currently promises a CLI flag for it, but a host binding that selects this profile MUST select `publication-v1` explicitly and MUST NOT alter legacy discovery, graph exports or output defaults. The conformance adapter protocol under [Publication diagnostics](#publication-diagnostics) is the normative host invocation surface for the publication fixtures. This contract leaves existing Boris discovery, graph exports and output behavior unchanged.
 
 ## Snapshot and ownership
 
@@ -78,7 +78,9 @@ Use origin-root hosting with no base prefix. Page ID is explicit and independent
 
 Copy each referenced asset once to `_assets/` followed by its exact logical path. For the URL, prefix a slash and percent-encode each segment's UTF-8 bytes except ASCII letters, digits and `-._~`, using uppercase hexadecimal. Slash separators remain literal. Never decode authored percent signs. For example, `asset:img/a & 雪%20.png` becomes `/_assets/img/a%20%26%20%E9%9B%AA%2520.png`. The island URL is `/_bloodmark/islands-v1.js`. Page IDs cannot enter either reserved directory. Reject output paths that would alias on the target filesystem or require a file to be a directory. Never overwrite one asset with another.
 
-Validate Markdown destinations after CommonMark escape and entity processing, before a renderer performs URI encoding. Local destinations use SPEC section 5. External destinations use the ASCII URI grammar of RFC 3986 with the following restrictions. Schemes are literal lowercase. HTTP(S) requires `//`, a nonempty host, no userinfo and, if present, a decimal port 1–65535. Mailto accepts a single address with one literal @, nonempty local and domain parts, no authority, query or fragment. Reject whitespace, controls, backslashes, malformed percent escapes and percent-encoded ASCII controls. Preserve external spelling exactly. Source URLs use the same external rules. Warn once per distinct external spelling across the site, choosing the first original path and offset. No network lookup occurs.
+Validate Markdown destinations after CommonMark escape and entity processing, before a renderer performs URI encoding. Local destinations use SPEC section 5. External destinations use the ASCII URI grammar of RFC 3986 with the following restrictions. Schemes are literal lowercase. HTTP(S) requires `//`, a nonempty host, no userinfo and, if present, a decimal port 1–65535. Mailto accepts a single address with one literal @, nonempty local and domain parts, no authority, query or fragment. Reject whitespace, controls, backslashes, malformed percent escapes and percent-encoded ASCII controls. Preserve external spelling exactly. Source URLs use the same external rules. Warn once per distinct external spelling across the site, choosing the first original path and byte offset, ordered by path bytes then start offset. No network lookup occurs.
+
+A Markdown destination diagnostic or warning range is the decoded source range of the destination content (inside its parentheses, or inside its angle brackets when present), mapped through the literal's decoded source map. A structured `Source.url` range is its string literal including quotes. Markdown headings use the generated-ID algorithm in SPEC section 4: ASCII-lowercase the CommonMark plain text, replace each maximal run of characters that are not ASCII alphanumeric with `-`, and trim leading and trailing `-`. Generated IDs may start with a digit; an empty result or a result longer than 64 bytes fails. Generated-ID failures report `EHEADING` at the heading's CommonMark source range (for an ATX heading, the heading line excluding its line ending; for a setext heading, its text and underline lines excluding line endings), mapped through the decoded source map. Raw HTML reports `EHTML` for each raw HTML node at that node's CommonMark source range, excluding the line ending.
 
 ## Publication diagnostics
 
@@ -93,4 +95,46 @@ Process phases in the following order. Finish the current phase across files, st
 
 Use the original value span including quotes for a structured literal. Point to the later name for duplicate or unknown fields, the enclosing record for missing fields, the opening and closing array delimiters inclusive for an invalid array length, and the triggering directive for an include failure. For Markdown ranges apply the decoded source map. Duplicate source IDs produce ECITATION at the later ID literal in snapshot and source order with message `duplicate source ID`. Missing H1 points to the body array. A mismatched structured H1 points to its text value with the exact message `first heading text must equal the document title`. Include chains remain in provenance and do not change the diagnostic path.
 
-For the conformance adapter use exit 0 on success, 1 on content failure, and 2 for the host, recovery, and lock outcomes defined above. Serialize content diagnostics as a compact UTF-8 JSON array with one final LF, object fields in order `code,path,start,end,message`, escaping strings as in the IR contract. Sort by path bytes, numeric start, code bytes, message bytes, then numeric end. Use root-relative paths. The fixture adapter captures this stream from stderr and keeps stdout empty. The starter fixture fixes one semantic message. Remaining exact content-message strings, CLI bindings, and host integration of the candidate shell and CSS still require review and tests. The replacement/recovery state machine has an independent static review, but still requires reviewed interruption scenarios and host-capability tests before it can be frozen.
+Within a component record, closed-record and type failures use ECOMPONENT in phase 3: a missing field points to the enclosing component record, an unknown or duplicate field points to its name token (the later occurrence for a duplicate), and a wrong scalar or array type points to the value span. Phase 5 component content failures use ECOMPONENT as well: enum, nonempty, duplicate choice text and alt/decorative failures point to the offending value literal (the `alt` value for alt/decorative failures and the later duplicate `text` value for duplicate choice text); Slider and Quiz length bounds and the Quiz exactly-one-correct rule point to the `items` or `choices` array span from `[` through `]` inclusive. A missing asset file reports EPATH at the first occurrence of the referencing value literal. An unlisted asset reports ENEED at its first use in phase 6 like any other missing need. Invalid or missing component field values suppress dependent content, asset and need checks.
+
+For the conformance adapter use exit 0 on success, 1 on content failure, and 2 for the host, recovery, and lock outcomes defined above. Serialize content diagnostics as a compact UTF-8 JSON array with one final LF, object fields in order `code,path,start,end,message`, escaping strings as in the IR contract. Sort by path bytes, numeric start, code bytes, message bytes, then numeric end. Use root-relative paths. The fixture adapter captures this stream from stderr and keeps stdout empty; a successful build's array contains only warning records or is empty, and a failed build's array contains only error records and omits warnings.
+
+Every content message pinned by a fixture in `publication-cases/cases/` is normative: an implementation MUST emit the exact reviewed message, and adding a new diagnostic condition or changing a message requires a reviewed fixture before implementation. Conditions without a reviewed fixture, including the exact messages for unused, duplicate and out-of-order needs, remain unpinned and are not fixed by this table. Uppercase tokens below are placeholders replaced by the decoded value; all other characters are literal.
+
+| Condition | Code | Exact message |
+|---|---|---|
+| Duplicate heading, endnote or generated ID | EHEADING | `duplicate heading or endnote id "ID"` |
+| First heading text mismatch | EHEADING | `first heading text must equal the document title` |
+| Empty generated heading ID | EHEADING | `generated heading id is empty` |
+| Generated heading ID over 64 bytes | EHEADING | `generated heading id exceeds 64 bytes` |
+| Duplicate page ID | EPATH | `duplicate page id "ID"` |
+| Duplicate source ID | ECITATION | `duplicate source ID` |
+| Missing citation source | ECITATION | `citation source "ID" is not declared` |
+| Include cycle | EINCLUDE | `include cycle detected` |
+| Missing need | ENEED | `missing need "NEED" required by expanded page` |
+| Missing page or fragment heading | ELINK | `page "ID" has no heading "FRAGMENT"` |
+| Unsafe URL scheme | ELINK | `URL scheme "SCHEME" is not allowed` |
+| Protocol-relative URL | ELINK | `protocol-relative URL is not allowed` |
+| Relative URL | ELINK | `relative URL is not allowed` |
+| Local link query | ELINK | `local link must not contain a query` |
+| Raw HTML node | EHTML | `raw HTML is forbidden` |
+| Remote image URL | ELINK | `image destination must use asset:` |
+| External URL warning | WEXTERNAL | `external URL is unverified` |
+| Missing component field | ECOMPONENT | `missing field "FIELD"` |
+| Unknown component field | ECOMPONENT | `unknown field "FIELD"` |
+| Duplicate component field | ECOMPONENT | `duplicate field "FIELD"` |
+| Wrong component scalar type | ECOMPONENT | `field "FIELD" must be a string` or `field "FIELD" must be a boolean` |
+| Wrong component array type | ECOMPONENT | `field "FIELD" must be an array` |
+| Callout kind enum | ECOMPONENT | `Callout kind must be note, tip, info, warning, or danger` |
+| Nonempty component field | ECOMPONENT | `COMPONENT FIELD must be nonempty` |
+| Slider length bounds | ECOMPONENT | `Slider items must contain 2 through 20 slides` |
+| Quiz length bounds | ECOMPONENT | `Quiz choices must contain 2 through 10 choices` |
+| Quiz correct count | ECOMPONENT | `Quiz must have exactly one correct choice` |
+| Duplicate quiz choice text | ECOMPONENT | `duplicate quiz choice text "TEXT"` |
+| Decorative figure has nonempty alt | ECOMPONENT | `decorative figure requires empty alt` |
+| Non-decorative figure has empty alt | ECOMPONENT | `non-decorative figure requires nonempty alt` |
+| Missing asset file | EPATH | `asset file "PATH" does not exist` |
+
+The nonempty component message forms pinned so far are `Callout title must be nonempty`, `Callout text must be nonempty`, `Figure caption must be nonempty`, `Comparison caption must be nonempty`, `Slider label must be nonempty`, `Quiz question must be nonempty`, `Slide caption must be nonempty` and `Choice text must be nonempty`.
+
+CLI bindings and host integration of the candidate shell and CSS still require review and tests. These fixtures are contract expectations, not implementation conformance evidence. The replacement/recovery state machine has an independent static review, but still requires reviewed interruption scenarios and host-capability tests before it can be frozen.

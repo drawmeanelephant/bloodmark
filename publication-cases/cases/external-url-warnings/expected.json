@@ -1,0 +1,26 @@
+{
+  "exit_code": 0,
+  "diagnostics": [
+    {
+      "code": "WEXTERNAL",
+      "path": "source.bmark",
+      "start": 181,
+      "end": 202,
+      "message": "external URL is unverified",
+      "span_text": "https://example.com/a"
+    },
+    {
+      "code": "WEXTERNAL",
+      "path": "source.bmark",
+      "start": 250,
+      "end": 273,
+      "message": "external URL is unverified",
+      "span_text": "mailto:user@example.com"
+    }
+  ],
+  "artifacts": [
+    "dependencies.json",
+    "sources.json"
+  ],
+  "page_path": "journal/external/index.html"
+}

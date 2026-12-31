@@ -1,0 +1,13 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 245,
+      "end": 250,
+      "message": "duplicate quiz choice text \"Yes\"",
+      "span_text": "\"Yes\""
+    }
+  ]
+}
