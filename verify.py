@@ -9,6 +9,7 @@ for command in [
     ("parser-contract/verify_fixtures.py",),
     ("parser-contract/conformance.py", "--self-test"),
     ("inline-contract/run.py",),
+    ("-m", "unittest", "inline-contract/test_run.py"),
     ("upstream/tools/verify.py",),
     ("-m", "unittest", "upstream/tools/test_run.py"),
     ("publication-cases/verify.py",),
