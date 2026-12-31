@@ -1,0 +1,28 @@
+{
+  "name": "frontmatter-trailing-space",
+  "kind": "reject",
+  "exit_code": 1,
+  "adapter_invoked": false,
+  "recipe": {
+    "text": "--- \nservings: 4\n---\nMix it.\n",
+    "literal_span": {
+      "path": "source.bmark",
+      "start": 251,
+      "end": 286,
+      "span_text": "\"--- \\nservings: 4\\n---\\nMix it.\\n\""
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "ERECIPE",
+      "path": "source.bmark",
+      "start": 252,
+      "end": 255,
+      "message": "recipe frontmatter is forbidden",
+      "span_text": "---",
+      "origin": "frontmatter",
+      "decoded_start": 0,
+      "decoded_end": 3
+    }
+  ]
+}

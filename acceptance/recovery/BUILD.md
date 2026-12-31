@@ -1,12 +1,12 @@
 # Clean publication fixtures
 
-Status: active candidate fixture pack with [independent review approval](BUILD-REVIEW.md) on 2026-12-31 and implemented, mutation-tested runner/comparator support. This pack covers only clean first publication and clean replacement through the candidate recovery state machine. It does not cover source rendering semantics, content failures, commit faults, interruption, invalid path types, or concurrent publishers. It is not compiler-conformance evidence and does not freeze the recovery contract.
+Status: active contract fixture pack with [independent review approval](BUILD-REVIEW.md) on 2026-12-31 and implemented, mutation-tested runner/comparator support. This pack covers only clean first publication and clean replacement through the recovery state machine. It does not cover source rendering semantics, commit faults, interruption, invalid path types, or concurrent publishers; validation, rendering and staging failures before the commit point are covered by [FAILURE.md](FAILURE.md). It is not compiler-conformance evidence.
 
 ## Files and verification
 
 - `build-scenarios.json` contains two hand-authored expectations using the existing `bloodmark-recovery-scenarios/1` format and `schema.json`.
 - `../recovery_build_verify.py` independently derives the initial states, final trees, streams, outcomes, and traces from the clean-build contract. Its mutation tests reject changed trees, traces, outcomes, adapter arguments, initial states, noncanonical encodings, and manifest changes.
-- `scenarios.json` and `build-scenarios.json` are separate active manifests. `../recovery_scenarios.py` verifies both, rejects duplicate scenario IDs across packs, and supplies all ten scenarios to the existing runner and comparator. Future reviewed overlays remain non-active until explicitly loaded by that shared path.
+- `scenarios.json`, `build-scenarios.json` and `failure-scenarios.json` are separate active manifests. `../recovery_scenarios.py` verifies all three, rejects duplicate scenario IDs across packs, and supplies all fourteen scenarios to the existing runner and comparator. Future reviewed overlays remain non-active until explicitly loaded by that shared path.
 
 After the repository setup, run from the repository root:
 
@@ -62,4 +62,4 @@ Canonical trace object keys are `event`, `operation`, `sequence`; array order re
 | 12–13 | absent | `install-rename [12, 13]` |
 | 14–15 | absent | `backup-cleanup [14, 15]` |
 
-The exact expected trace-file bytes are the canonical serialization of each `trace` array, including one final LF. The existing runner and comparator explicitly load this manifest and compare every scenario. Issue #3 closure still requires the later packs; failure and interruption packs must extend the manifest, semantic verifier, runner, comparator, and independent review together.
+The exact expected trace-file bytes are the canonical serialization of each `trace` array, including one final LF. The existing runner and comparator explicitly load this manifest and compare every scenario. Issue #3 closure still requires the remaining commit/rollback, interruption, invalid-type and concurrency packs; each pack must extend the manifest, semantic verifier, runner, comparator, and independent review together.

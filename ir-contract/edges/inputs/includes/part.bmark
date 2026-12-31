@@ -1,0 +1,7 @@
+const FRAGMENT: Fragment = Fragment {
+  needs: ["page:alpha", "source:book"],
+  body: [
+    Paragraph { content: [Text { text: "See " }, Wiki { target: "alpha", label: "Alpha" }, Text { text: "." }] },
+    Paragraph { content: [Text { text: "Again " }, Wiki { target: "alpha", label: "Again" }, Text { text: " and " }, Cite { source: "book" }, Text { text: "." }] },
+  ],
+}

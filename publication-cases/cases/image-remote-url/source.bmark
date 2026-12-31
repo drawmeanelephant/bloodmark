@@ -1,0 +1,1 @@
+const DOCUMENT: Document = Document { id: "journal/image", title: "Image", needs: [], body: [Heading { level: 1, id: "image", text: "Image" }, Markdown { text: "![A](https://example.com/a.png)" }] }

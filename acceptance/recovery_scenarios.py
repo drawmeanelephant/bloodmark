@@ -5,10 +5,20 @@ from __future__ import annotations
 from pathlib import Path
 
 import recovery_build_verify
+import recovery_failure_verify
 import recovery_verify
 
 ROOT = Path(__file__).resolve().parent
-LOADERS = (recovery_verify.load_fixtures, recovery_build_verify.load_fixtures)
+LOADERS = (
+    recovery_verify.load_fixtures,
+    recovery_build_verify.load_fixtures,
+    recovery_failure_verify.load_fixtures,
+)
+EXPECTED_IDS = (
+    *recovery_verify.EXPECTED_IDS,
+    *recovery_build_verify.EXPECTED_IDS,
+    *recovery_failure_verify.EXPECTED_IDS,
+)
 
 
 def load_scenarios(root: Path = ROOT) -> list[dict]:
@@ -26,14 +36,16 @@ def self_test() -> None:
     scenarios = load_scenarios()
     ids = [scenario["id"] for scenario in scenarios]
     recovery_verify.require(
-        ids == [*recovery_verify.EXPECTED_IDS, *recovery_build_verify.EXPECTED_IDS],
+        ids == list(EXPECTED_IDS),
         f"active recovery scenario inventory differs: {ids}",
     )
     original = LOADERS
     try:
         duplicate = scenarios[0]
+        distinct = scenarios[len(recovery_verify.EXPECTED_IDS)]
         LOADERS = (
             lambda root: ({}, {"scenarios": [duplicate]}),
+            lambda root: ({}, {"scenarios": [distinct]}),
             lambda root: ({}, {"scenarios": [duplicate]}),
         )
         try:
@@ -48,4 +60,4 @@ def self_test() -> None:
 
 if __name__ == "__main__":
     self_test()
-    print("10 active recovery scenarios load with unique IDs")
+    print(f"{len(EXPECTED_IDS)} active recovery scenarios load with unique IDs")

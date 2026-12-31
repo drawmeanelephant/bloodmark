@@ -1,0 +1,31 @@
+{
+  "name": "recipe-ref-missing",
+  "kind": "reject",
+  "exit_code": 1,
+  "adapter_invoked": true,
+  "needs": [
+    "page:sauces/missing"
+  ],
+  "recipe": {
+    "text": "Pour over with @./sauces/missing{150%g}.\n",
+    "literal_span": {
+      "path": "source.bmark",
+      "start": 212,
+      "end": 256,
+      "span_text": "\"Pour over with @./sauces/missing{150%g}.\\n\""
+    },
+    "adapter_markdown_path": "expected/adapter.md",
+    "facet_path": "expected/facet.json"
+  },
+  "diagnostics": [
+    {
+      "code": "ELINK",
+      "path": "source.bmark",
+      "start": 212,
+      "end": 256,
+      "message": "recipe reference target \"sauces/missing\" not found in the page graph",
+      "span_text": "\"Pour over with @./sauces/missing{150%g}.\\n\"",
+      "origin": "recipe-ref-fallback"
+    }
+  ]
+}

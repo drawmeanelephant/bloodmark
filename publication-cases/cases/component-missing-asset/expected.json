@@ -1,0 +1,13 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "EPATH",
+      "path": "source.bmark",
+      "start": 184,
+      "end": 203,
+      "message": "asset file \"missing.png\" does not exist",
+      "span_text": "\"asset:missing.png\""
+    }
+  ]
+}

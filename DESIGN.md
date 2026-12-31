@@ -1,12 +1,12 @@
-# Blood Mark: design draft
+# Blood Mark: historical design record
+
+**Historical, non-normative document.** This file records the early design draft and its rationale. [SPEC.md](SPEC.md) and the linked parser, IR, publication, recipe and rendering contracts are the normative reference; where this document differs, they govern. The Milestone 0 contract baseline is frozen at tag `bloodmark-m0-freeze-1` (`7c8ca44`); see [WORKPLAN.md](WORKPLAN.md) for current status.
 
 **Project direction:** The primary implementation target is `drawmeanelephant/boris-blood`, the Blood rewrite. Blood Mark must also be adoptable by `drawmeanelephant/boris`, the existing Zig compiler, through an explicit front-door integration. The language, fixtures, and semantic contracts are shared; parser and integration implementations may differ. This is a portability requirement, not a claim that Zig Boris already implements Blood Mark. An absent Blood Mark feature in Zig Boris is planned integration work, not automatically a bug. A bug belongs in Zig Boris when a reproducible case violates a contract that Zig Boris already claims to implement. Record the exact revision, input, expected and actual results before filing. Do not file an issue merely because its behavior differs from a new Blood Mark requirement.
 
-This document is historical and non-normative; SPEC.md is the proposed contract, subject to the independent review and its unresolved findings.
-
-Status: **design draft, not an implementation-ready specification**. This document
-records the architectural decisions and the work needed to make the requested
-spec executable. It does not claim that the proposed syntax or IR exists.
+Status: **historical design record, not a specification**. This document
+records the architectural decisions and the draft work list. The open items are
+now mapped to the current normative contracts in the final section of this file.
 
 ## Ground truth and decisions
 
@@ -42,8 +42,9 @@ CommonMark conformance mode, including raw HTML and arbitrary links. The
 publication profile can reject constructs for accessibility, safety or graph
 integrity after parsing; these rejections are publication-profile deviations,
 not claims of unchanged CommonMark output. Extension recognition is disabled
-in the conformance mode. The exact allowlist and expected diagnostics still need
-a normative definition.
+in the conformance mode. (At draft time the allowlist and expected diagnostics
+needed a normative definition; the current rules are in SPEC.md sections 1 and 5
+and PUBLICATION-CONTRACT.md.)
 
 **Judgment:** the pinned Zig binary is an oracle only for functionality and
 inputs it actually supports. New Blood Mark constructs need independently
@@ -69,7 +70,9 @@ A release must pin compiler, templates, script bytes, input snapshots and
 configuration; determinism means identical output bytes for identical pinned
 inputs, not that an unspecified future compiler version must reproduce them.
 
-## Proposed closed feature inventory
+## Proposed closed feature inventory (historical)
+
+The current normative feature set and rules are in [SPEC.md](SPEC.md) and the linked contracts.
 
 | Feature | Proposed representation | Required validation |
 |---|---|---|
@@ -130,11 +133,9 @@ substitution for a missing reference.
    equality, but retained for diagnostics. This test requires actual matching
    constructs; do not manufacture equivalence for unsupported front doors.
 
-## Proposed milestone order
+## Proposed milestone order (historical)
 
-Each milestone starts only after its contract and named test fixtures have been
-checked in. No implementer may fill an unspecified grammar gap by copying a
-neighboring language. An open contract decision blocks its milestone.
+The current normative milestone table and gate names are in [SPEC.md](SPEC.md) section 8. Each milestone starts only after its contract and named test fixtures have been checked in. No implementer may fill an unspecified grammar gap by copying a neighboring language. An open contract decision blocks its milestone.
 
 | Milestone | Scope | Named acceptance gates |
 |---|---|---|
@@ -149,7 +150,8 @@ neighboring language. An open contract decision blocks its milestone.
 | 8 | Closed components and fixed island | `component-props`, `component-static-fallback`, `component-keyboard`, `component-script-once` |
 | 9 | Cross-front-door parity, archival reproducibility and pony | `frontdoor-equivalence`, `release-rebuild-bytes`, `pony-golden` |
 
-These are proposed test names, not existing tests. Every milestone also runs all
+These were proposed test names at draft time; current gate names and status are in
+[SPEC.md](SPEC.md) section 8 and [WORKPLAN.md](WORKPLAN.md). Every milestone also runs all
 prior acceptance gates. The detailed fixture inputs and expected outputs must
 be authored before the milestone is handed to an implementer.
 
@@ -169,16 +171,23 @@ turning delight into another runtime dependency.
 No MDX compatibility, arbitrary code, imports, expressions, document-defined
 state or JavaScript, per-reader regeneration, or author control over layout.
 
-## Work still required before implementation
+## Work still required before implementation: mapped to current contracts
 
-This draft deliberately does not pretend to be the complete contract requested.
-The following must be settled in a normative follow-up, with concrete examples
-and expected bytes: the exact Blood subset grammar and literal escaping; complete
-metadata and `needs` syntax; extension grammar and precedence; typed body IR
-schema and canonical serialization; reference and citation identifier rules;
-source records; include path and scope rules; heading IDs; URL and HTML policy;
-all five component prop schemas and exact HTML and island behavior; diagnostic
-codes and ordering; Cooklang embedding and error spans; and actual acceptance
-fixture contents. The current Zig oracle does not settle these questions. Until
-those are written, this draft is not a suitable prompt for autonomous milestone
-implementation.
+The draft items below have moved to the normative contracts and their fixture families. This mapping replaces the draft's open list; the contracts and independently reviewed fixtures, not this document or the Zig oracle, settle each question.
+
+| Draft open item | Current normative contract and fixture family |
+|---|---|
+| Exact Blood subset grammar and literal escaping | [parser-contract/README.md](parser-contract/README.md), incorporated by reference in SPEC.md section 2; parser fixtures in `parser-contract/cases` with independent audit in [parser-contract/review.md](parser-contract/review.md) |
+| Complete metadata and `needs` syntax | SPEC.md section 2; publication phases in [PUBLICATION-CONTRACT.md](PUBLICATION-CONTRACT.md); metadata checks and parser fixtures in `parser-contract/` and `host-checks/` |
+| Extension grammar and precedence | SPEC.md section 4 (GFM 0.29-gfm sections 4.10, 6.5, 6.9 and 5.3); pinned corpora in [upstream/README.md](upstream/README.md) |
+| Typed body IR schema and canonical serialization | [IR-CONTRACT.md](IR-CONTRACT.md), `ir-contract/schema.json` and the `ir-contract/` fixture families |
+| Reference and citation identifier rules; source records | SPEC.md section 4 and [IR-CONTRACT.md](IR-CONTRACT.md); publication snapshots in `publication-cases/` |
+| Include path and scope rules | SPEC.md sections 2 and 4; [PUBLICATION-CONTRACT.md](PUBLICATION-CONTRACT.md); parser and publication fixture families |
+| Heading IDs | SPEC.md section 4; [PUBLICATION-CONTRACT.md](PUBLICATION-CONTRACT.md); publication snapshots in `publication-cases/` |
+| URL and HTML policy | SPEC.md sections 1 and 5; publish routing and URL rules in [PUBLICATION-CONTRACT.md](PUBLICATION-CONTRACT.md) |
+| All five component prop schemas and exact HTML/island behavior | SPEC.md section 6; [RENDER-CONTRACT.md](RENDER-CONTRACT.md) and `render-contract/` assets, stylesheet and goldens |
+| Diagnostic codes and ordering | SPEC.md section 5; publication phases, outcomes and streams in [PUBLICATION-CONTRACT.md](PUBLICATION-CONTRACT.md); acceptance fixtures in `acceptance/` |
+| Cooklang embedding and error spans | [RECIPE-CONTRACT.md](RECIPE-CONTRACT.md) and the `recipe-contract/` fixture family |
+| Actual acceptance fixture contents | `parser-contract/`, `upstream/`, `ir-contract/`, `publication-cases/`, `render-contract/`, `recipe-contract/`, `acceptance/` and [goldens.json](goldens.json), with independent review recorded in [REVIEW.md](REVIEW.md) and [acceptance/RECOVERY-REVIEW.md](acceptance/RECOVERY-REVIEW.md) |
+
+The current Zig oracle does not settle these questions; the contracts and independently reviewed fixture expectations gate each milestone.

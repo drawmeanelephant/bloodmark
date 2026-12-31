@@ -1,10 +1,18 @@
-# Independent review: Blood Mark candidate contracts
+# Independent review record
 
-## Follow-up after the independent review
+> Current status: the normative contracts and fixture corpus are frozen at tag `bloodmark-m0-freeze-1` (`7c8ca44`). The findings and readiness snapshot below are preserved as historical records; see [WORKPLAN.md](WORKPLAN.md) for current status and open scope.
 
-The findings below describe the snapshot reviewed. See [WORKPLAN.md](WORKPLAN.md) for current status. B1 now has a single rendering rule and a [case with Pony before a note reference](ir-contract/pony/source.bmark). B3 now has an [include and span fixture](ir-contract/roundtrip/README.md), key-order stability checks and graph and endnote mutations. The starter comparator already compared provenance bytes exactly. The missing evidence was richer source coverage and real compiler output. The full verifier passes with the documented dependencies installed.
+## Follow-up status
 
-## Readiness at review time
+The findings below preserve the reviewed snapshot; they are historical and are not rewritten. See [WORKPLAN.md](WORKPLAN.md) for current status and open scope.
+
+- **B1 (Pony position) is resolved in the contracts.** [SPEC.md](SPEC.md) section 7, [IR-CONTRACT.md](IR-CONTRACT.md) section 2 and [RENDER-CONTRACT.md](RENDER-CONTRACT.md) now state one tail rule: endnotes follow ordinary blocks and the Pony is rendered last, regardless of its authored position. The IR retains the authored position as semantic source position only. The [Pony case](ir-contract/pony/source.bmark) places Pony before a note reference and its [body fixture](ir-contract/pony/body.html) fixes the rendered tail order.
+- **B2 (isolated oracle gate) is no longer absent.** [oracle/run.py](oracle/run.py) exports the pinned Zig Boris `b19bccc3b3acb8be20692d6c7c32750affc982be` and legacy parity harness `643ac976799cb9a1086f6725368b762c82aa4ac6`, builds in a temporary directory, runs the pinned harness self-test, and rejects a real compiler wrapper with mutated stdout; the recorded run passed 83/83 oracle self-comparisons. [host-checks/check_mutations.py](host-checks/check_mutations.py) verifies the pinned comparator rejects missing and extra paths, changed bytes, reversed stderr diagnostics and changed exit status. [host-checks/parity.py](host-checks/parity.py) runs the pinned `--m2` legacy comparison, recorded at 432/432. Remaining scope: the inherited comparator compares decoded stream lines, so raw binary stream equivalence, cross-platform rebuilds and a paired new-profile host comparison remain open.
+- **B3 (Milestone 1 evidence) is covered by the frozen fixture families; M1 still needs host evidence.** The [include and span fixture](ir-contract/roundtrip/README.md), repeated-include, escape, edge, citation and Pony families are hand-authored, independently reviewed and frozen in the baseline; key-order stability checks and graph and endnote mutations were added, and the starter comparator compares provenance bytes exactly. Real compiler output against those fixtures remains required before M1 is ready.
+
+The full verifier passes with the documented dependencies installed.
+
+## Readiness at review time (historical snapshot)
 
 **Milestone 0: not ready.** The CommonMark and selected GFM source corpora are checked in and their integrity verifier passes. The required isolated Boris oracle gate is not present: `SPEC.md` points to `scripts/parity.py`, but there is no `scripts/` directory or parity harness in this workspace. The acceptance directory has no `oracle-self-identity` or `oracle-mutation-detection` cases. `RECIPE-CONTRACT.md` has a narrow recipe probe, but it does not satisfy the whole existing-Boris parity gate.
 
@@ -42,9 +50,11 @@ The starter corpus currently has two cases, and `ir-contract/README.md` disclaim
 
 ## Follow-up contract clarifications
 
-1. **Keep diagnostics and schemas in sync.** `PUBLICATION-CONTRACT.md` phase 3 assigns duplicate source IDs `ECITATION`, while SPEC's closed source schema only says IDs are globally unique. Add the exact source-ID diagnostic location/message and a collision fixture. Also state explicitly that exact needs duplicate/sort errors are deferred to phase 6 despite `SPEC.md` describing `needs` as duplicate-free and sorted.
-2. **Separate parser fixture integrity from grammar conformance.** The parser contract correctly says its verifier checks fixture integrity only. Keep that limitation prominent in the milestone table and require independent expectation review; the passing 34-fixture checksum is not evidence that the grammar expectations are right.
-3. **Freeze the production serialization surface.** `PUBLICATION-CONTRACT.md` fixes diagnostic JSON but leaves shell/CSS bytes and interrupted replacement recovery open; `RENDER-CONTRACT.md` also leaves complete page shell and common Markdown serialization open. This is acceptable before later milestones, but M1/initial integration must not claim full publication-byte determinism until those bytes and failure semantics are covered.
+Status against the current contracts:
+
+1. **Diagnostics and schemas.** [PUBLICATION-CONTRACT.md](PUBLICATION-CONTRACT.md) phase 3 now assigns duplicate source IDs `ECITATION` at the later ID literal with message `duplicate source ID`, and phase 6 states that exact needs duplicate and sort checks are deferred from schema validation. SPEC.md sections 2 and 8 now match that phase boundary. A dedicated source-ID collision fixture remains part of the publication fixture family.
+2. **Parser fixture integrity versus grammar conformance.** [parser-contract/README.md](parser-contract/README.md) keeps the integrity-only limitation explicit, [parser-contract/review.md](parser-contract/review.md) is a fixture audit rather than grammar proof, and SPEC.md section 8 now states that independent expectation review is required before the parser corpus gates Milestone 2.
+3. **Production serialization surface.** [RENDER-CONTRACT.md](RENDER-CONTRACT.md) now specifies the compiler-owned page shell, stylesheet, fixed island and endnote fragments; [PUBLICATION-CONTRACT.md](PUBLICATION-CONTRACT.md) specifies diagnostic encoding and replacement/recovery outcomes; active fixture packs cover startup recovery, clean publication and pre-commit failures. Common Markdown/GFM serialization goldens, content-message goldens, and the commit/rollback, interruption, invalid-type and concurrency packs remain open, so M1 and initial integration must not claim full publication-byte determinism until those are covered.
 
 ## Summary
 

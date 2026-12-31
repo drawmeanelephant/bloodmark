@@ -1,0 +1,45 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 179,
+      "end": 192,
+      "message": "missing field \"after\"",
+      "span_text": "Comparison {}"
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 179,
+      "end": 192,
+      "message": "missing field \"after_alt\"",
+      "span_text": "Comparison {}"
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 179,
+      "end": 192,
+      "message": "missing field \"before\"",
+      "span_text": "Comparison {}"
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 179,
+      "end": 192,
+      "message": "missing field \"before_alt\"",
+      "span_text": "Comparison {}"
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 179,
+      "end": 192,
+      "message": "missing field \"caption\"",
+      "span_text": "Comparison {}"
+    }
+  ]
+}

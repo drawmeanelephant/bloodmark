@@ -1,0 +1,12 @@
+const DOCUMENT: Document = Document {
+  id: "repeated",
+  title: "Repeated",
+  needs: ["include:includes/inner.bmark", "include:includes/outer.bmark"],
+  body: [
+    Heading { level: 1, id: "repeated", text: "Repeated" },
+    Include { path: "includes/outer.bmark" },
+    Include { path: "includes/inner.bmark" },
+    Include { path: "includes/outer.bmark" },
+    Include { path: "includes/inner.bmark" },
+  ],
+}

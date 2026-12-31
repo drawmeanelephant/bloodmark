@@ -1,0 +1,15 @@
+const DOCUMENT: Document = Document {
+  id: "main",
+  title: "Main",
+  needs: ["asset:images/a.png", "asset:images/b.png", "include:includes/part.bmark", "page:alpha", "source:book"],
+  sources: [
+    Source { id: "book", title: "Book title", author: "Author", url: "https://example.test/book" },
+  ],
+  body: [
+    Heading { level: 1, id: "main", text: "Main" },
+    Figure { src: "asset:images/b.png", alt: "Image B", caption: "B.", decorative: false },
+    Figure { src: "asset:images/a.png", alt: "Image A", caption: "A.", decorative: false },
+    Paragraph { content: [Text { text: "Cite " }, Cite { source: "book" }, Text { text: "." }] },
+    Include { path: "includes/part.bmark" },
+  ],
+}

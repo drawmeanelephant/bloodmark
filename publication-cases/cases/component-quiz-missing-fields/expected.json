@@ -1,0 +1,21 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 155,
+      "end": 162,
+      "message": "missing field \"choices\"",
+      "span_text": "Quiz {}"
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 155,
+      "end": 162,
+      "message": "missing field \"question\"",
+      "span_text": "Quiz {}"
+    }
+  ]
+}

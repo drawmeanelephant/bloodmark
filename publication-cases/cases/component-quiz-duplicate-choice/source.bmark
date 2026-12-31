@@ -1,0 +1,1 @@
+const DOCUMENT: Document = Document { id: "journal/quiz-duplicate", title: "Quiz", needs: [], body: [Heading { level: 1, id: "quiz-duplicate", text: "Quiz" }, Quiz { question: "Q", choices: [Choice { text: "Yes", correct: true }, Choice { text: "Yes", correct: false }] }] }

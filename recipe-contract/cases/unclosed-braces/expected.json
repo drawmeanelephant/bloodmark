@@ -1,0 +1,40 @@
+{
+  "name": "unclosed-braces",
+  "kind": "accept",
+  "exit_code": 0,
+  "page": {
+    "id": "unclosed-braces",
+    "title": "Unclosed braces",
+    "output_path": "unclosed-braces/index.html",
+    "url": "/unclosed-braces/"
+  },
+  "recipe": {
+    "text": "Add @flour{200%g to the bowl.\n",
+    "literal_span": {
+      "path": "source.bmark",
+      "start": 207,
+      "end": 240,
+      "span_text": "\"Add @flour{200%g to the bowl.\\n\""
+    },
+    "adapter_markdown_path": "expected/adapter.md",
+    "facet_path": "expected/facet.json",
+    "node_path": "expected/recipe-node.json",
+    "html_path": "expected/page.html",
+    "recipe_ref_edges": []
+  },
+  "diagnostics": [
+    {
+      "code": "WRECIPE",
+      "path": "source.bmark",
+      "start": 218,
+      "end": 219,
+      "message": "boris-cooklang-seam-v1: unclosed-braces: unclosed `{` (no `}` on the line)",
+      "span_text": "{",
+      "origin": "adapter-warning",
+      "adapter_line": 1,
+      "adapter_column": 11,
+      "decoded_start": 10,
+      "decoded_end": 11
+    }
+  ]
+}

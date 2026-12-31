@@ -1,0 +1,21 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 187,
+      "end": 264,
+      "message": "Quiz must have exactly one correct choice",
+      "span_text": "[Choice { text: \"Yes\", correct: true }, Choice { text: \"No\", correct: true }]"
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 300,
+      "end": 376,
+      "message": "Quiz must have exactly one correct choice",
+      "span_text": "[Choice { text: \"A\", correct: false }, Choice { text: \"B\", correct: false }]"
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 207,
+      "end": 212,
+      "message": "duplicate field \"title\"",
+      "span_text": "title"
+    }
+  ]
+}

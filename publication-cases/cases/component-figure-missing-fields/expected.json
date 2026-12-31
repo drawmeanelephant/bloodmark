@@ -1,0 +1,29 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 163,
+      "end": 172,
+      "message": "missing field \"alt\"",
+      "span_text": "Figure {}"
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 163,
+      "end": 172,
+      "message": "missing field \"caption\"",
+      "span_text": "Figure {}"
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 163,
+      "end": 172,
+      "message": "missing field \"src\"",
+      "span_text": "Figure {}"
+    }
+  ]
+}

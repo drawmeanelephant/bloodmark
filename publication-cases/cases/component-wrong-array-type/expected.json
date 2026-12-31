@@ -1,0 +1,21 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 189,
+      "end": 195,
+      "message": "field \"items\" must be an array",
+      "span_text": "\"none\""
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 230,
+      "end": 234,
+      "message": "field \"choices\" must be an array",
+      "span_text": "true"
+    }
+  ]
+}

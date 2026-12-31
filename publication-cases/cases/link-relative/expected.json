@@ -1,0 +1,13 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ELINK",
+      "path": "source.bmark",
+      "start": 179,
+      "end": 189,
+      "message": "relative URL is not allowed",
+      "span_text": "notes/page"
+    }
+  ]
+}

@@ -60,6 +60,11 @@ if expected["exit_code"] == 1:
   error = error.replace(b"EINCLUDE", b"EWRONG", 1)
  sys.stderr.buffer.write(error)
  sys.exit(1)
+if expected["diagnostics"]:
+ error = module.diagnostic_stderr(expected)
+ if a.mode == "warning" and case.name == "external-url-warnings":
+  error = error.replace(b"WEXTERNAL", b"EWRONG", 1)
+ sys.stderr.buffer.write(error)
 for name in expected["artifacts"]:
  shutil.copyfile(case / "expected" / name, out / name)
 report = {{key: expected[key] for key in ("page_url", "asset_url") if key in expected}}
@@ -71,14 +76,25 @@ page.parent.mkdir(parents=True, exist_ok=True)
 page.write_bytes(b"candidate shell")
 if a.mode == "page-directory":
  page.unlink(); page.mkdir()
-relative = expected["asset_output"].removeprefix("_assets/")
-asset = pub / expected["asset_output"]
-asset.parent.mkdir(parents=True, exist_ok=True)
-shutil.copyfile(content / relative, asset)
+if "asset_output" in expected:
+ relative = expected["asset_output"].removeprefix("_assets/")
+ asset = pub / expected["asset_output"]
+ asset.parent.mkdir(parents=True, exist_ok=True)
+ shutil.copyfile(content / relative, asset)
 if a.mode == "artifact":
  (out / "dependencies.json").write_bytes(b"{{}}\\n")
 if a.mode == "empty-directory":
  (pub / "empty").mkdir()
+if a.mode == "shell":
+ (pub / "_bloodmark").mkdir()
+ (pub / "_bloodmark" / "site-v1.css").write_bytes(b"css")
+if a.mode == "shell-island":
+ (pub / "_bloodmark").mkdir()
+ (pub / "_bloodmark" / "site-v1.css").write_bytes(b"css")
+ (pub / "_bloodmark" / "islands-v1.js").write_bytes(b"js")
+if a.mode == "shell-invalid":
+ (pub / "_bloodmark").mkdir()
+ (pub / "_bloodmark" / "unexpected.js").write_bytes(b"js")
 sys.exit(0)
 ''', encoding="utf-8")
         adapter.chmod(0o755)
@@ -92,9 +108,19 @@ sys.exit(0)
             adapter = self.fake_adapter(Path(temp))
             self.assertEqual(self.run_adapter(adapter, "exact"), [])
 
+    def test_render_assets_must_match_the_published_shell_inventory(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            adapter = self.fake_adapter(Path(temp))
+            for mode in ("shell", "shell-island"):
+                with self.subTest(mode=mode):
+                    self.assertEqual(self.run_adapter(adapter, mode), [])
+            errors = self.run_adapter(adapter, "shell-invalid")
+            self.assertTrue(any("invalid render asset inventory" in error for error in errors), errors)
+
     def test_adapter_mutations_are_failures(self) -> None:
         expectations = {
             "diagnostic": "stderr differs",
+            "warning": "stderr differs",
             "artifact": "bytes differ in dependencies.json",
             "publication": "failure created a publication tree",
             "failure-artifact": "failure emitted artifact paths",
@@ -119,7 +145,8 @@ sys.exit(0)
                 capture_output=True, timeout=30, check=False,
             )
         self.assertEqual(proc.returncode, 0, proc.stderr.decode(errors="replace"))
-        self.assertIn(b"publication adapter passed all 10 cases", proc.stdout)
+        count = len([path for path in (CASE / "cases").iterdir() if path.is_dir()])
+        self.assertIn(f"publication adapter passed all {count} cases".encode(), proc.stdout)
 
     def test_timeout_is_a_failure(self) -> None:
         with tempfile.TemporaryDirectory() as temp:
@@ -144,14 +171,14 @@ sys.exit(0)
             self.assertFalse(marker.exists())
             self.assertTrue(any("verification failed before adapter invocation" in error for error in errors), errors)
 
-    def test_asset_expectation_points_to_figure_occurrence(self) -> None:
+    def test_asset_expectation_points_to_whole_figure_record(self) -> None:
         case = CASE / "cases" / "route-and-asset-url"
         source = (case / "source.bmark").read_bytes()
-        literal = '"asset:img/a & 雪%20.png"'.encode("utf-8")
-        self.assertEqual(source.rindex(literal), 183)
+        figure = 'Figure { src: "asset:img/a & 雪%20.png", alt: "Snow", caption: "Image" }'.encode("utf-8")
+        self.assertEqual(source.index(figure), 169)
         graph = json.loads((case / "expected" / "dependencies.json").read_bytes())
-        self.assertEqual(graph["edges"][0]["at"], {"path": "source.bmark", "start": 183, "end": 209})
-        self.assertEqual(source[183:209], literal)
+        self.assertEqual(graph["edges"][0]["at"], {"path": "source.bmark", "start": 169, "end": 242})
+        self.assertEqual(source[169:242], figure)
 
 
 if __name__ == "__main__":

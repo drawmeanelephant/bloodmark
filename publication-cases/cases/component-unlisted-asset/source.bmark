@@ -1,0 +1,1 @@
+const DOCUMENT: Document = Document { id: "journal/unlisted", title: "Unlisted", needs: [], body: [Heading { level: 1, id: "unlisted", text: "Unlisted" }, Figure { src: "asset:a.png", alt: "A", caption: "A" }] }

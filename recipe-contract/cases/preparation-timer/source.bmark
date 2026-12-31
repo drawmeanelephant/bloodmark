@@ -1,0 +1,9 @@
+const DOCUMENT: Document = Document {
+  id: "prep",
+  title: "Preparation",
+  needs: [],
+  body: [
+    Heading { level: 1, id: "prep", text: "Preparation" },
+    Recipe { text: "Mix @onion{1}(peeled) in #pan for ~{3%minutes}.\n" },
+  ],
+}

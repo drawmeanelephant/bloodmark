@@ -1,0 +1,13 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "EHEADING",
+      "path": "source.bmark",
+      "start": 161,
+      "end": 167,
+      "message": "generated heading id is empty",
+      "span_text": "## !!!"
+    }
+  ]
+}

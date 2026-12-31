@@ -1,0 +1,1 @@
+const DOCUMENT: Document = Document { id: "journal/wrong-scalar", title: "Wrong", needs: ["asset:a.png"], body: [Heading { level: 1, id: "wrong-scalar", text: "Wrong" }, Callout { kind: "note", title: 1, text: "B" }, Figure { src: "asset:a.png", alt: "A", caption: "C", decorative: "false" }] }

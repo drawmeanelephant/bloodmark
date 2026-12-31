@@ -1,4 +1,84 @@
 {
+  "ir-contract/citations/body.html": {
+    "sha256": "01516e5647e54b784e71fc92d2caad66f2e6720345e6f64b4d40a121f17765ca",
+    "size": 735
+  },
+  "ir-contract/citations/body.json": {
+    "sha256": "df2bd01abe0f45485f8d0953d3275be0a8bf1fdefc7a25a3eabe1cc106a5ab69",
+    "size": 1036
+  },
+  "ir-contract/citations/dependencies.json": {
+    "sha256": "13ed0beef5f0b7997d9470e4a2808be3fa5521c002bd71b57e23424267c4912e",
+    "size": 542
+  },
+  "ir-contract/citations/inputs/pages/citations.bmark": {
+    "sha256": "ca1ad5cf6eade6d1f95958617a504e2a93a1fb1473088dbc88228f27fba9084f",
+    "size": 768
+  },
+  "ir-contract/citations/provenance.json": {
+    "sha256": "d11cc06a2a4da893a4cc73eb9f70c6030dccc28d234b2b46c3a8fb35c5d0b5e4",
+    "size": 10063
+  },
+  "ir-contract/citations/sources.json": {
+    "sha256": "bd08d99e6049c227f010618eb90e65102bb99247964418cb613c88dadb0f4325",
+    "size": 233
+  },
+  "ir-contract/edges/alpha.body.json": {
+    "sha256": "ed38bccff188b634e2d63ba1e1c34bf5d59b6e3fb1879cda20f7c4b07c1b654c",
+    "size": 343
+  },
+  "ir-contract/edges/alpha.provenance.json": {
+    "sha256": "eb3452e106e9b275a713bfc51c0d5c50c182be647712b0c39cf05bbe7e8a8e84",
+    "size": 3210
+  },
+  "ir-contract/edges/body.json": {
+    "sha256": "590282494687cf88ad969b949816c3f4812de56b1d51676ccc466fb32714ee12",
+    "size": 1200
+  },
+  "ir-contract/edges/dependencies.json": {
+    "sha256": "524dddfffe1756b035b7be1c4932c8466d142358db7c4d7ed948e2a83b827e54",
+    "size": 1911
+  },
+  "ir-contract/edges/inputs/includes/part.bmark": {
+    "sha256": "a5ea9b590e9fca8fdc9612803c5ef8bbf10860dc96558a8be1f48896f0f7b737",
+    "size": 374
+  },
+  "ir-contract/edges/inputs/pages/alpha.bmark": {
+    "sha256": "b810302b9de53a8bd4477683f237113847697755168719c47b6220f4811b9bab",
+    "size": 279
+  },
+  "ir-contract/edges/inputs/pages/main.bmark": {
+    "sha256": "9c4ffe7b7d78a9ec23b45e89064e7dc62d0ef72dde5cea49c623146e0784f60f",
+    "size": 698
+  },
+  "ir-contract/edges/provenance.json": {
+    "sha256": "5cd059e4bebbc33a09804524540791e9c7cdfa4d2f773fffc64805f0b81c2c7c",
+    "size": 13103
+  },
+  "ir-contract/edges/sources.json": {
+    "sha256": "211b0e8402fcaea94f33f8144eeba86baa9bd5eaf745d749f35ed2f6bff3c4bf",
+    "size": 132
+  },
+  "ir-contract/escapes/body.json": {
+    "sha256": "3ae1f2b9c244eb948dc99f55fd0f3db1e7c623fe1b058789fe9d904f09a19891",
+    "size": 270
+  },
+  "ir-contract/escapes/dependencies.json": {
+    "sha256": "3d1a323137be8d7692662c476aa6c18b97d62706f3b6775045e88004db5ec142",
+    "size": 90
+  },
+  "ir-contract/escapes/inputs/pages/escapes.bmark": {
+    "sha256": "95e6393b35f28edb2a6a4a9bee55369d5b6cc6211021b690c9c505201ae7f46f",
+    "size": 290
+  },
+  "ir-contract/escapes/provenance.json": {
+    "sha256": "354cde4033465fba316a2fd40ef9cabc82c4c28f194fc0b52253734005d1a4ac",
+    "size": 2149
+  },
+  "ir-contract/escapes/sources.json": {
+    "sha256": "dafaac836696e57e2968adbefacc9cd4871fc96d68b37ebb13b0927f0e8d01e7",
+    "size": 46
+  },
   "ir-contract/examples/invalid/empty-origins.json": {
     "sha256": "36724280946f02372871939b130cb03e209ad325df63d0b1e8b57fe5acc122e3",
     "size": 134
@@ -51,6 +131,34 @@
     "sha256": "e066575811cec0593785c10cdec5907de65c962f681da72267dd804742835518",
     "size": 282
   },
+  "ir-contract/repeated-includes/body.json": {
+    "sha256": "7e1e9ec183f8f4a214c4b9d553143e80974108d35f23fe888dd7d10540052377",
+    "size": 561
+  },
+  "ir-contract/repeated-includes/dependencies.json": {
+    "sha256": "853c466a8eac69b8f79a4c12e25d6d671e9b0bb61d712bb1ff75d9c2eec1c304",
+    "size": 1528
+  },
+  "ir-contract/repeated-includes/inputs/includes/inner.bmark": {
+    "sha256": "fc3927fe62d79591341649a378b60c02015030443cdf18cccf4ce6be6098f0ea",
+    "size": 122
+  },
+  "ir-contract/repeated-includes/inputs/includes/outer.bmark": {
+    "sha256": "d54414a904349c5b3e161b848dbdba46c61b55746406bff758d51026727cd9a8",
+    "size": 198
+  },
+  "ir-contract/repeated-includes/inputs/pages/repeated.bmark": {
+    "sha256": "6860c49b801891278fc06d0fab6402218aa4e992f5f4134845393c297eb4c6a9",
+    "size": 413
+  },
+  "ir-contract/repeated-includes/provenance.json": {
+    "sha256": "ea88fb4f019a39d5249eca43f6e958fac5ff356ebf267e3653c56f02fcb89166",
+    "size": 7222
+  },
+  "ir-contract/repeated-includes/sources.json": {
+    "sha256": "dafaac836696e57e2968adbefacc9cd4871fc96d68b37ebb13b0927f0e8d01e7",
+    "size": 46
+  },
   "ir-contract/roundtrip/body.json": {
     "sha256": "0518ecbf0f0c7e2dade8d4c6eb1e88181d975af3dc42d1ac024d8e0edfd260f5",
     "size": 239
@@ -78,6 +186,230 @@
   "ir-contract/schema.json": {
     "sha256": "859779fa0303d2e34407af8fbf99042f535bc62a6e03e085985db41771fd5596",
     "size": 21478
+  },
+  "recipe-contract/cases/empty-timer/expected.json": {
+    "sha256": "4be933e5ee9e401f31777cc3d9009600d20fbe245ae3e1d6ed5570dfb6ebb0d6",
+    "size": 636
+  },
+  "recipe-contract/cases/empty-timer/source.bmark": {
+    "sha256": "144b2947774911720448b468a8e6b6b18a7c3b0fe7cd169f71cff44c3620196f",
+    "size": 219
+  },
+  "recipe-contract/cases/frontmatter-trailing-space/expected.json": {
+    "sha256": "2dad2f2fb3ffc5b9bb815301d1ba9996facebca18a5c29a3e8f0555e2d5d4e91",
+    "size": 623
+  },
+  "recipe-contract/cases/frontmatter-trailing-space/source.bmark": {
+    "sha256": "33c9934e4957aebd275ca2447af992d45fbd8320521c62d369ebf377e042a1a0",
+    "size": 297
+  },
+  "recipe-contract/cases/frontmatter/expected.json": {
+    "sha256": "961668f0d51ff608ca769bd45c65dc98b91ce05c830780e9aff2fe33ab1a61fb",
+    "size": 600
+  },
+  "recipe-contract/cases/frontmatter/source.bmark": {
+    "sha256": "ba600e3abb37e467b4ec592f2be4300925ca404583fe0d539034aa175ff1a62f",
+    "size": 233
+  },
+  "recipe-contract/cases/preparation-timer/expected.json": {
+    "sha256": "3a313d2b877f38cb90dafe752a5f10c5c3db7a064207e54039b587e52539c737",
+    "size": 676
+  },
+  "recipe-contract/cases/preparation-timer/expected/adapter.md": {
+    "sha256": "e12f3bf30d97fd80c73d00532751b9159914d0e30608160ab3d5508c07a288e0",
+    "size": 107
+  },
+  "recipe-contract/cases/preparation-timer/expected/facet.json": {
+    "sha256": "9822310fc0ec8e19f62fc699c67547e84cacaf985a08b22e14766a4103e69308",
+    "size": 239
+  },
+  "recipe-contract/cases/preparation-timer/expected/page.html": {
+    "sha256": "a4921e2d4778eebedb18793a690cedc2acbb0a8aba152dade94b0d7f6b4aca08",
+    "size": 506
+  },
+  "recipe-contract/cases/preparation-timer/expected/recipe-node.json": {
+    "sha256": "7d5c4400d077dac0cb236a65afa4151ee0e677eeb160db25326f2b48477d37e3",
+    "size": 1068
+  },
+  "recipe-contract/cases/preparation-timer/source.bmark": {
+    "sha256": "2b2c982280d9bb59d598f665f913e4d042ad2c013fc8af6bf466a03d27c2196b",
+    "size": 239
+  },
+  "recipe-contract/cases/recipe-ref-invalid-id/expected.json": {
+    "sha256": "1d4260934b6330576f57091a64303f6450ef11ff61861f6b693a4189f31ebe7e",
+    "size": 775
+  },
+  "recipe-contract/cases/recipe-ref-invalid-id/expected/adapter.md": {
+    "sha256": "2ef00dec9aa708b3ab8eb37ed44f189c4a69cf89bca460f8939fa42b0d5c2c4c",
+    "size": 95
+  },
+  "recipe-contract/cases/recipe-ref-invalid-id/expected/facet.json": {
+    "sha256": "966fa832e0df09ad635ad239cdbb19e89b0c73a7cd4e1e01f8257be05eba8657",
+    "size": 157
+  },
+  "recipe-contract/cases/recipe-ref-invalid-id/source.bmark": {
+    "sha256": "6524dd0233917644d273c24f4d23b83b051313deca225949eddc14afac8a1f77",
+    "size": 284
+  },
+  "recipe-contract/cases/recipe-ref-missing/expected.json": {
+    "sha256": "3259b339aac75acc26472d62860cec6b3af064e2079cb1452730a51af646780c",
+    "size": 805
+  },
+  "recipe-contract/cases/recipe-ref-missing/expected/adapter.md": {
+    "sha256": "22552f31a22e4a4a7989b55ceaab33d6d7daba421a4428dba7347b61c421f9f5",
+    "size": 87
+  },
+  "recipe-contract/cases/recipe-ref-missing/expected/facet.json": {
+    "sha256": "4a92e43e3ca5eb9af6e86c57be87cfebef079e7e3feb374c5fca1beff3b84a33",
+    "size": 149
+  },
+  "recipe-contract/cases/recipe-ref-missing/source.bmark": {
+    "sha256": "f040e40ab8ae03d51b6af4f45c571de8d6c7cea2ddb399dfd089618a50cb40ac",
+    "size": 267
+  },
+  "recipe-contract/cases/recipe-reference-repeated/expected.json": {
+    "sha256": "a6c929368fc7ba50371f6b531cb5a13c99598059fc11787b669a98101a50392d",
+    "size": 1627
+  },
+  "recipe-contract/cases/recipe-reference-repeated/expected/adapter.md": {
+    "sha256": "658176ae602e77dc039e86d38eaf49c608084eb706e9086f2dc4148c99b7615b",
+    "size": 145
+  },
+  "recipe-contract/cases/recipe-reference-repeated/expected/dependencies.json": {
+    "sha256": "a5dd7ccdf5224d9b125d61c737deb0c6effc7d493bd1831aea156a99d0df08f6",
+    "size": 496
+  },
+  "recipe-contract/cases/recipe-reference-repeated/expected/facet.json": {
+    "sha256": "9c2507b60c74ecc8629d745f484aaa5b1ec64816f0c8f17014d833d35e128e35",
+    "size": 269
+  },
+  "recipe-contract/cases/recipe-reference-repeated/expected/page.html": {
+    "sha256": "f9ab781198d8a5118b46e731bacfd1fd7c045a06d70e0fda6db8bd9631148550",
+    "size": 593
+  },
+  "recipe-contract/cases/recipe-reference-repeated/expected/recipe-node.json": {
+    "sha256": "f1c9379c2af6f9208491e3a6b04d37f84b8669f544cf53ed3afa6dc5a1ec6abb",
+    "size": 1190
+  },
+  "recipe-contract/cases/recipe-reference-repeated/expected/sources.json": {
+    "sha256": "dafaac836696e57e2968adbefacc9cd4871fc96d68b37ebb13b0927f0e8d01e7",
+    "size": 46
+  },
+  "recipe-contract/cases/recipe-reference-repeated/sauces/hollandaise.bmark": {
+    "sha256": "4498ecc7514069ac8f047d8e16fe86474d2d7f285587ad31223de1c7800b083a",
+    "size": 204
+  },
+  "recipe-contract/cases/recipe-reference-repeated/source.bmark": {
+    "sha256": "e877edb23dd1823d3dff228aeb48a8f2e7fe0988db2a8633cc74080455442b3b",
+    "size": 315
+  },
+  "recipe-contract/cases/recipe-reference/expected.json": {
+    "sha256": "4a9ee942ad8964f8828c2787c9d63127dc7787b66b73d8d31d3c9a1606e6221c",
+    "size": 1192
+  },
+  "recipe-contract/cases/recipe-reference/expected/adapter.md": {
+    "sha256": "4eb93b0aefbbf6928d2740d0c7b8643a86d3bea608c3f67b5fbc0bfcddc0245c",
+    "size": 95
+  },
+  "recipe-contract/cases/recipe-reference/expected/dependencies.json": {
+    "sha256": "4c1076584aed2a5a64f7febce5f9ee283d614a6e4e34a96555edc79e67c56040",
+    "size": 316
+  },
+  "recipe-contract/cases/recipe-reference/expected/facet.json": {
+    "sha256": "2a89c73fa28d78e3b932c2b722c1109ed29560d0b7cabfacc31ea7b3da02e1aa",
+    "size": 157
+  },
+  "recipe-contract/cases/recipe-reference/expected/page.html": {
+    "sha256": "73169ee5da86f45371ecf9123eeeca914ea8d55bc49afa4d2306852c8538e7b5",
+    "size": 489
+  },
+  "recipe-contract/cases/recipe-reference/expected/recipe-node.json": {
+    "sha256": "f667d7c5af3d72c0cdc0704e26bdca3ad4f45df9bd6140b75a9315f428447e50",
+    "size": 841
+  },
+  "recipe-contract/cases/recipe-reference/expected/sources.json": {
+    "sha256": "dafaac836696e57e2968adbefacc9cd4871fc96d68b37ebb13b0927f0e8d01e7",
+    "size": 46
+  },
+  "recipe-contract/cases/recipe-reference/sauces/hollandaise.bmark": {
+    "sha256": "4498ecc7514069ac8f047d8e16fe86474d2d7f285587ad31223de1c7800b083a",
+    "size": 204
+  },
+  "recipe-contract/cases/recipe-reference/source.bmark": {
+    "sha256": "498cf27afa19193abf44a351d1f2c72b9207fac7057da38ddb9540ceef935fa2",
+    "size": 267
+  },
+  "recipe-contract/cases/recipe-url-text/expected.json": {
+    "sha256": "97d530b39cd35ff1fcd313f88175be54c1e1b002e06f0fc348d8fa0cc8123f04",
+    "size": 682
+  },
+  "recipe-contract/cases/recipe-url-text/expected/adapter.md": {
+    "sha256": "0f84cdb24203b6b0e9cddee4d51097f4d9bbba7d20457dec27f9b106e63b8dfd",
+    "size": 51
+  },
+  "recipe-contract/cases/recipe-url-text/expected/facet.json": {
+    "sha256": "7d2c99be96044a0a23db4146f5dbfe75a9a07fc12120a071e46a04525c582244",
+    "size": 45
+  },
+  "recipe-contract/cases/recipe-url-text/expected/page.html": {
+    "sha256": "d2e6731ccc62beb59b7869902a946b9b5991cbb6c5d1f49cf72ade742fb399dc",
+    "size": 384
+  },
+  "recipe-contract/cases/recipe-url-text/expected/recipe-node.json": {
+    "sha256": "a48daed810099a907f7bb4b8f815df21be0c357b42448ed7c6dd1edb233f6b2a",
+    "size": 349
+  },
+  "recipe-contract/cases/recipe-url-text/source.bmark": {
+    "sha256": "0b6ab9b0881aba9a184010855eee2ecd74d848026eba14b70356d599ed18449b",
+    "size": 247
+  },
+  "recipe-contract/cases/source-map/expected.json": {
+    "sha256": "aa0961e8ab6d1ca766b3b3a7cea9fb97ccda77c77ba0a1ee16480053d74e0011",
+    "size": 1423
+  },
+  "recipe-contract/cases/source-map/expected/adapter.md": {
+    "sha256": "a17ee95e96aedce8d059f9a806ad54f9afd07ef4ea1d84dc79c94b37e7c7a495",
+    "size": 46
+  },
+  "recipe-contract/cases/source-map/expected/facet.json": {
+    "sha256": "7d2c99be96044a0a23db4146f5dbfe75a9a07fc12120a071e46a04525c582244",
+    "size": 45
+  },
+  "recipe-contract/cases/source-map/expected/page.html": {
+    "sha256": "76875ef5cacc837868a42f045b9436b1235f3a4bfc56d14d794e48db979146c1",
+    "size": 373
+  },
+  "recipe-contract/cases/source-map/expected/recipe-node.json": {
+    "sha256": "fd91438452a9feaeb29e7b0296f4ba7156a7573216c911037f5b36f20f5a7b82",
+    "size": 343
+  },
+  "recipe-contract/cases/source-map/source.bmark": {
+    "sha256": "61ecc8262d08d64c844fcbb62e428c58c9bd62a508fc4e03fb691ff9f2cb0535",
+    "size": 232
+  },
+  "recipe-contract/cases/unclosed-braces/expected.json": {
+    "sha256": "85b0b6a5720520ea87b5ab94577f4f19b5bf7bfb5b7a2301d2878b1db33d8083",
+    "size": 1041
+  },
+  "recipe-contract/cases/unclosed-braces/expected/adapter.md": {
+    "sha256": "82136e1e0bb21d566f4b45f5a3721232976391c9d3e1a21ff5a2b5af90a4d8f5",
+    "size": 46
+  },
+  "recipe-contract/cases/unclosed-braces/expected/facet.json": {
+    "sha256": "7d2c99be96044a0a23db4146f5dbfe75a9a07fc12120a071e46a04525c582244",
+    "size": 45
+  },
+  "recipe-contract/cases/unclosed-braces/expected/page.html": {
+    "sha256": "de1a53072db5e16681ad362b45357c0f8a69ec11e5d769cebbf65351e3866592",
+    "size": 388
+  },
+  "recipe-contract/cases/unclosed-braces/expected/recipe-node.json": {
+    "sha256": "61a3fe4762b06af049d20c4ba1c9abe828f6babd6ffe406bb73f7a71c02a4f9c",
+    "size": 343
+  },
+  "recipe-contract/cases/unclosed-braces/source.bmark": {
+    "sha256": "77d9f0d3ca1292b380a3b947d064378392e6b1a1e5b19a435fa0a781a3bd5857",
+    "size": 251
   },
   "render-contract/goldens/components.html": {
     "sha256": "cd6fdfe99916c4688fd572cac342425bde234b827eb0d0f2c20bc7106c127809",

@@ -153,10 +153,33 @@ def run_case(case: Path, command: list[str], timeout: float) -> list[str]:
         if published is None:
             errors.append(f"{name}: success did not create a publication tree")
         else:
-            if set(published) != expected_publication:
+            render = {
+                path: content for path, content in published.items()
+                if path == "_bloodmark" or path.startswith("_bloodmark/")
+            }
+            published_outputs = set(published) - set(render)
+            valid_render = not render
+            if render:
+                valid_render = (
+                    set(render) in (
+                        {"_bloodmark", "_bloodmark/site-v1.css"},
+                        {"_bloodmark", "_bloodmark/site-v1.css", "_bloodmark/islands-v1.js"},
+                    )
+                    and render["_bloodmark"] is None
+                    and render["_bloodmark/site-v1.css"] is not None
+                    and (
+                        "_bloodmark/islands-v1.js" not in render
+                        or render["_bloodmark/islands-v1.js"] is not None
+                    )
+                )
+            if published_outputs != expected_publication:
                 errors.append(
                     f"{name}: publication inventory differs: expected {sorted(expected_publication)}, "
                     f"got {sorted(published)}"
+                )
+            elif not valid_render:
+                errors.append(
+                    f"{name}: invalid render asset inventory: {sorted(render)}"
                 )
             for path in publication_files:
                 if path in published and published[path] is None:
@@ -202,7 +225,8 @@ def main() -> int:
         for error in errors:
             print(f"- {error}", file=sys.stderr)
         return 1
-    print("publication adapter passed all 10 cases")
+    count = len([path for path in (ROOT / "cases").iterdir() if path.is_dir()])
+    print(f"publication adapter passed all {count} cases")
     return 0
 
 

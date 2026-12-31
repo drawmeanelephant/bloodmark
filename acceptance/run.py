@@ -12,6 +12,7 @@ import tempfile
 from pathlib import Path
 
 import compare
+import recovery_failure_verify
 import recovery_scenarios
 import recovery_tree
 import recovery_verify
@@ -175,8 +176,12 @@ def run_recovery(command: list[str], actual: Path, root: Path = ROOT,
                 recovery_tree.materialize(scenario["initial"][key], path)
             content = work / "content"
             artifacts = work / "artifacts"
-            content.mkdir()
-            artifacts.mkdir()
+            recovery_tree.materialize(
+                scenario.get("initial_content", recovery_tree.empty_directory()), content
+            )
+            recovery_tree.materialize(
+                scenario.get("initial_artifacts", recovery_tree.empty_directory()), artifacts
+            )
             for step_index, step in enumerate(scenario["steps"]):
                 invocation = step["invocation"]
                 invocation_id = invocation["id"]
@@ -253,11 +258,13 @@ p.add_argument("--invocation-id", required=True)
 p.add_argument("--fault-point", required=True)
 p.add_argument("--trace-file", required=True)
 p.add_argument("--fixture-stage", choices=["O1"])
+p.add_argument("--fixture-partial-stage", choices=["s"])
 p.add_argument("--mutate", default="")
 a=p.parse_args()
 O=pathlib.Path(a.publication_dir)
 S=O.parent/("."+O.name+".bloodmark-stage")
 B=O.parent/("."+O.name+".bloodmark-backup")
+content=pathlib.Path(a.content_root)
 artifacts=pathlib.Path(a.output_dir)
 trace_path=pathlib.Path(a.trace_file)
 events=[]
@@ -279,6 +286,18 @@ def write_new_stage():
  (S/"nested").mkdir()
  (S/"nested"/"new.bin").write_bytes(bytes.fromhex("fe00ff"))
  (S/"new.txt").write_bytes(b"new output\\n")
+def write_partial_stage():
+ S.mkdir()
+ (S/"nested").mkdir()
+ if a.mutate=="partial":
+  new_bin=bytes.fromhex("fe00ff"); new_text=b"new output\\n"
+ else:
+  new_bin=bytes.fromhex("fe00"); new_text=b"new out"
+ (S/"nested"/"new.bin").write_bytes(new_bin)
+ (S/"new.txt").write_bytes(new_text)
+def host_failure(name):
+ record={"kind":"host-error","operation":name,"message":"host operation failed: "+name}
+ return json.dumps(record,separators=(",",":")).encode()+b"\\n"
 operation("lock-acquire",lambda:None)
 emit("operation-attempt","path-preflight")
 invalid=None
@@ -290,6 +309,7 @@ if invalid is None:
 code=0
 kind=None
 failure=None
+stderr_bytes=b""
 if invalid is not None:
  code=2; kind="recovery-error"; failure=invalid
 elif not present(B):
@@ -308,13 +328,48 @@ if code==0:
   if a.fixture_stage!="O1":
    raise ValueError("build requires --fixture-stage O1")
   emit("build-started",None)
-  operation("render",lambda:None)
-  operation("stage-write",write_new_stage)
-  if present(O):
-   operation("backup-rename",lambda:os.rename(O,B))
-  operation("install-rename",lambda:os.rename(S,O))
-  if present(B):
-   operation("backup-cleanup",lambda:shutil.rmtree(B))
+  fault=a.fault_point
+  if a.mutate=="fault":
+   fault="none"
+  if fault=="validation":
+   operation("stage-cleanup",lambda:None)
+   stderr_bytes=b'[{"code":"EHEADING","path":"pages/hello.bmark","start":137,"end":144,"message":"first heading text must equal the document title"}]\\n'
+   code=1
+  elif fault=="render":
+   emit("operation-attempt","render")
+   operation("stage-cleanup",lambda:None)
+   stderr_bytes=host_failure("render")
+   code=2
+  elif fault=="stage-write":
+   operation("render",lambda:None)
+   emit("operation-attempt","stage-write")
+   operation("stage-cleanup",lambda:None)
+   stderr_bytes=host_failure("stage-write")
+   code=2
+  elif fault=="stage-write-cleanup":
+   if a.fixture_partial_stage!="s":
+    raise ValueError("stage-write-cleanup requires --fixture-partial-stage s")
+   operation("render",lambda:None)
+   emit("operation-attempt","stage-write")
+   write_partial_stage()
+   emit("operation-attempt","stage-cleanup")
+   stderr_bytes=host_failure("stage-cleanup")
+   code=2
+  elif fault=="none":
+   if a.fixture_partial_stage is not None:
+    raise ValueError("partial stage selector requires stage-write-cleanup")
+   operation("render",lambda:None)
+   operation("stage-write",write_new_stage)
+   if present(O):
+    operation("backup-rename",lambda:os.rename(O,B))
+   operation("install-rename",lambda:os.rename(S,O))
+   if present(B):
+    operation("backup-cleanup",lambda:shutil.rmtree(B))
+  else:
+   raise ValueError("unknown fault point: "+fault)
+if not stderr_bytes and code==2:
+ record={"kind":kind,"operation":failure,"message":"recovery operation failed: "+failure}
+ stderr_bytes=json.dumps(record,separators=(",",":")).encode()+b"\\n"
 if a.mutate=="tree":
  if present(O) and O.is_dir():
   (O/"mutant").write_bytes(b"mutant")
@@ -326,8 +381,10 @@ elif a.mutate=="trace":
  emit("build-started",None)
 elif a.mutate=="build":
  emit("build-started",None); (artifacts/"noise").write_bytes(b"noise")
-elif a.mutate=="stderr" and code==0:
- sys.stderr.buffer.write(b"noise\\n")
+elif a.mutate=="content":
+ (content/"mutant").write_bytes(b"mutant")
+elif a.mutate=="stderr":
+ stderr_bytes=b"{}\\n"
 elif a.mutate=="symlink":
  target=O.parent/"target"
  if present(O): os.rename(O,target)
@@ -339,12 +396,8 @@ elif a.mutate=="timeout":
  time.sleep(2)
 elif a.mutate=="exit":
  sys.exit(0 if code==2 else 2)
-if code==2:
- if a.mutate=="stderr":
-  sys.stderr.buffer.write(b"{}\\n")
- else:
-  record={"kind":kind,"operation":failure,"message":"recovery operation failed: "+failure}
-  sys.stderr.buffer.write(json.dumps(record,separators=(",",":")).encode()+b"\\n")
+if stderr_bytes:
+ sys.stderr.buffer.write(stderr_bytes)
 sys.exit(code)
 ''', encoding="utf-8")
         command = [sys.executable, str(adapter)]
@@ -352,6 +405,7 @@ sys.exit(code)
         errors = run_recovery(command, actual)
         assert not errors, errors
         assert not compare.compare_recovery(actual), compare.compare_recovery(actual)
+        assert len(list(actual.rglob("invocation.json"))) == len(recovery_scenarios.EXPECTED_IDS)
         cli_actual = base / "cli-actual"
         proc = subprocess.run(
             [sys.executable, str(ROOT / "run.py"), "--recovery-actual", str(cli_actual), "--", *command],
@@ -368,6 +422,7 @@ sys.exit(code)
             "stdout": "stdout_hex differs",
             "trace": "trace_hex differs",
             "build": "artifacts differs",
+            "content": "content differs",
             "exit": "raw_exit_code differs",
             "stderr": "stderr_hex differs",
             "symlink": "trees differs",
@@ -378,9 +433,20 @@ sys.exit(code)
             assert not errors, (mode, errors)
             comparison = compare.compare_recovery(mutated)
             assert any(expected in error for error in comparison), (mode, comparison)
-            for scenario_id in ("build-00-first-publication", "build-01-replacement"):
+            for scenario_id in recovery_scenarios.EXPECTED_IDS:
                 assert any(error.startswith(scenario_id + ":") and expected in error
                            for error in comparison), (mode, scenario_id, comparison)
+        failure_ids = recovery_failure_verify.EXPECTED_IDS
+        for mode, expected in (("fault", "trees differs"), ("fault", "logical_outcome differs"),
+                               ("partial", "trees differs")):
+            mutated = base / f"actual-{mode}-{expected}"
+            errors = run_recovery([*command, "--mutate", mode], mutated)
+            assert not errors, (mode, errors)
+            comparison = compare.compare_recovery(mutated)
+            targets = failure_ids if mode == "fault" else ("build-05-first-partial-stage",)
+            for scenario_id in targets:
+                assert any(error.startswith(scenario_id + ":") and expected in error
+                           for error in comparison), (mode, expected, scenario_id, comparison)
         for mode, expected in (("missing-trace", "trace file"), ("timeout", "timed out")):
             errors = run_recovery([*command, "--mutate", mode], base / f"actual-{mode}",
                                   timeout=0.2 if mode == "timeout" else 10)
@@ -392,7 +458,7 @@ sys.exit(code)
         existing.mkdir()
         assert run_recovery([sys.executable, str(marker_adapter)], existing)
         assert not marker.exists()
-        for fixture_name in ("scenarios.json", "build-scenarios.json"):
+        for fixture_name in ("scenarios.json", "build-scenarios.json", "failure-scenarios.json"):
             fixture_copy = base / f"fixture-copy-{fixture_name}"
             shutil.copytree(ROOT / "cases", fixture_copy / "cases")
             shutil.copytree(ROOT / "recovery", fixture_copy / "recovery")

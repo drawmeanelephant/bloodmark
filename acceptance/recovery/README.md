@@ -1,21 +1,21 @@
 # Recovery startup fixtures
 
-Status: candidate fixture pack with independent review approval on 2026-12-31. This pack covers only the eight defensive startup-presence states in recovery-only mode. It does not cover content failures, commit faults, interruption, invalid path types, or concurrent publishers. It is not compiler conformance evidence and does not freeze the recovery contract.
+Status: active contract fixture pack with independent review approval on 2026-12-31. This pack covers only the eight defensive startup-presence states in recovery-only mode. Content failures, clean builds, and pre-commit failures are covered by the separate packs linked below; commit/rollback faults, interruption, invalid path types, and concurrent publishers remain outside the active packs. It is not compiler conformance evidence.
 
 A separate [clean publication fixture pack](BUILD.md) with [independent approval](BUILD-REVIEW.md) covers clean first publication and clean replacement. Its reviewed build manifest is active: the existing runner and comparator load it separately and execute and compare both scenarios. The execution evidence uses fake adapters, not a real host compiler or renderer.
 
-A [pre-commit failure fixture pack](FAILURE.md) with [independent approval](FAILURE-REVIEW.md) is a separate **non-active candidate overlay**. It is hash-verified but is not loaded as scenario input until a following activation slice loads it and materializes its initial content and artifact trees.
+A [pre-commit failure fixture pack](FAILURE.md) with [independent approval](FAILURE-REVIEW.md) is active: the existing runner and comparator load it separately and materialize its initial content and artifact trees.
 
 ## Files and verification
 
 - `schema.json` is the Draft 2020-12 structural schema for `bloodmark-recovery-scenarios/1`, including optional scenario-level `initial_content` and `initial_artifacts` trees for later packs.
 - `scenarios.json` contains the eight hand-authored startup expectations.
-- `build-scenarios.json` contains the separate clean-build candidate expectations documented in [BUILD.md](BUILD.md).
-- `failure-scenarios.json` contains the non-active pre-commit failure candidate expectations documented in [FAILURE.md](FAILURE.md).
+- `build-scenarios.json` contains the separate clean-build expectations documented in [BUILD.md](BUILD.md).
+- `failure-scenarios.json` contains the active pre-commit failure expectations documented in [FAILURE.md](FAILURE.md).
 - `../recovery_verify.py` checks canonical bytes, schema structure, typed trees, and expectations derived independently from the startup table. Its mutation tests reject changed trees, traces, outcomes, provenance, and noncanonical encodings.
 - `../recovery_build_verify.py` independently checks the clean-build manifest.
-- `../recovery_failure_verify.py` independently checks the failure overlay without activating it.
-- `../recovery_scenarios.py` loads both active manifests, rejects cross-pack duplicate IDs, and supplies the complete ten-scenario inventory to the runner and comparator.
+- `../recovery_failure_verify.py` independently checks the failure manifest and its mutation cases.
+- `../recovery_scenarios.py` loads all three active manifests, rejects cross-pack duplicate IDs, and supplies the complete fourteen-scenario inventory to the runner and comparator.
 
 After the setup in [the repository verification guide](../../README.md#verify-the-contracts), run from the repository root:
 
@@ -23,7 +23,7 @@ After the setup in [the repository verification guide](../../README.md#verify-th
 /tmp/bloodmark-checks/bin/python acceptance/recovery_verify.py
 ```
 
-The existing acceptance runner and comparator implement this startup pack and the separate clean-build manifest. The startup semantic verifier accepts only the eight reviewed recovery-only invocations below; `../recovery_build_verify.py` independently checks the two clean builds. Later packs must extend the schema, expectations, verifier, runner, and independent review together before activation. A separate reviewed manifest may stage a future pack as a non-active candidate overlay under [the acceptance protocol](../README.md#versioned-scenarios-and-persistent-workspaces); activation must explicitly load that manifest rather than silently skip it.
+The existing acceptance runner and comparator implement the startup, clean-build, and pre-commit failure manifests. The startup semantic verifier accepts only the eight reviewed recovery-only invocations below; `../recovery_build_verify.py` independently checks the two clean builds, and `../recovery_failure_verify.py` independently checks the four pre-commit failures. Later packs must extend the schema, expectations, verifier, runner, and independent review together before activation. A separate reviewed manifest may stage a future pack as a non-active candidate overlay under [the acceptance protocol](../README.md#versioned-scenarios-and-persistent-workspaces); activation must explicitly load that manifest rather than silently skip it.
 
 ### Running the active recovery packs
 
@@ -38,7 +38,7 @@ The actual path must be fresh and must not overlap fixture data. Fixtures are ve
 
 Actual output is stored at `SCENARIO/steps/STEP-INVOCATION/invocation.json`, using `00-recover` for startup steps and `00-build` for clean-build steps. Each canonical record contains `artifacts`, `content`, `invocation_id`, `logical_outcome`, `raw_exit_code`, `scenario_id`, `stderr_hex`, `stdout_hex`, `trace_hex`, and `trees`. The runner derives the logical outcome from the raw exit status and stderr rather than copying the expectation. `trace_hex` is the exact trace-file byte stream; the comparator independently derives the expected bytes from the canonical `trace` array. Complete actual inventories and every record field are compared, including content, artifacts, and all `O`/`S`/`B` trees.
 
-`acceptance/run.py --self-test` and `acceptance/compare.py --self-test` exercise both CLIs with an independent fake recovery/build adapter and all ten active scenarios. Mutations cover trees, streams, traces, outcomes, build events, symlinks, missing traces, timeouts, extra or missing paths, noncanonical records, and invalid fixtures in either manifest. The runner tests require tree, stream, trace, status, artifact, and symlink mutations to be detected in each clean-build scenario. These are harness tests only: the fake lock, recovery, build, and render operations are not real host lock, signal, compiler, renderer, or conformance evidence.
+`acceptance/run.py --self-test` and `acceptance/compare.py --self-test` exercise both CLIs with an independent fake recovery/build adapter and all fourteen active scenarios. Mutations cover trees, streams, traces, outcomes, build events, symlinks, missing traces, timeouts, extra or missing paths, noncanonical records, and invalid fixtures in either manifest. The runner tests require tree, stream, trace, status, artifact, and symlink mutations to be detected in each clean-build scenario. These are harness tests only: the fake lock, recovery, build, and render operations are not real host lock, signal, compiler, renderer, or conformance evidence.
 
 ## Canonical encoding and traces
 

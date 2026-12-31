@@ -1,4 +1,4 @@
-"""Verify the proposed IR and rendering baseline before invoking any checks."""
+"""Verify the frozen IR, rendering and recipe baseline before invoking any checks."""
 from hashlib import sha256
 import json
 from pathlib import Path
@@ -8,6 +8,16 @@ PATTERNS = (
     'ir-contract/schema.json', 'ir-contract/examples/*/*.json',
     'ir-contract/roundtrip/*.json', 'ir-contract/roundtrip/inputs/**/*.bmark',
     'ir-contract/pony/*', 'render-contract/goldens/*',
+    'ir-contract/repeated-includes/*.json',
+    'ir-contract/repeated-includes/inputs/**/*.bmark',
+    'ir-contract/escapes/*.json', 'ir-contract/escapes/inputs/**/*.bmark',
+    'ir-contract/edges/*.json', 'ir-contract/edges/inputs/**/*.bmark',
+    'ir-contract/citations/*.json', 'ir-contract/citations/body.html',
+    'ir-contract/citations/inputs/**/*.bmark',
+    'recipe-contract/cases/*/expected.json',
+    'recipe-contract/cases/*/expected/*',
+    'recipe-contract/cases/*/source.bmark',
+    'recipe-contract/cases/*/sauces/*.bmark',
     'render-contract/islands-v1.js', 'render-contract/site-v1.css',
 )
 
@@ -31,4 +41,4 @@ if __name__ == '__main__':
     mismatches = sorted(k for k in expected.keys() | actual.keys() if expected.get(k) != actual.get(k))
     if mismatches:
         raise SystemExit('Golden inventory or bytes differ: ' + ', '.join(mismatches))
-    print(f'{len(actual)} IR and rendering artifacts match the candidate baseline')
+    print(f'{len(actual)} IR, rendering and recipe artifacts match the contract baseline')
