@@ -79,6 +79,16 @@ if a.mode == "artifact":
  (out / "dependencies.json").write_bytes(b"{{}}\\n")
 if a.mode == "empty-directory":
  (pub / "empty").mkdir()
+if a.mode == "shell":
+ (pub / "_bloodmark").mkdir()
+ (pub / "_bloodmark" / "site-v1.css").write_bytes(b"css")
+if a.mode == "shell-island":
+ (pub / "_bloodmark").mkdir()
+ (pub / "_bloodmark" / "site-v1.css").write_bytes(b"css")
+ (pub / "_bloodmark" / "islands-v1.js").write_bytes(b"js")
+if a.mode == "shell-invalid":
+ (pub / "_bloodmark").mkdir()
+ (pub / "_bloodmark" / "unexpected.js").write_bytes(b"js")
 sys.exit(0)
 ''', encoding="utf-8")
         adapter.chmod(0o755)
@@ -91,6 +101,15 @@ sys.exit(0)
         with tempfile.TemporaryDirectory() as temp:
             adapter = self.fake_adapter(Path(temp))
             self.assertEqual(self.run_adapter(adapter, "exact"), [])
+
+    def test_render_assets_must_match_the_published_shell_inventory(self) -> None:
+        with tempfile.TemporaryDirectory() as temp:
+            adapter = self.fake_adapter(Path(temp))
+            for mode in ("shell", "shell-island"):
+                with self.subTest(mode=mode):
+                    self.assertEqual(self.run_adapter(adapter, mode), [])
+            errors = self.run_adapter(adapter, "shell-invalid")
+            self.assertTrue(any("invalid render asset inventory" in error for error in errors), errors)
 
     def test_adapter_mutations_are_failures(self) -> None:
         expectations = {
