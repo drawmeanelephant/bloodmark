@@ -13,6 +13,7 @@ for command in [
     ("upstream/tools/verify.py",),
     ("-m", "unittest", "upstream/tools/test_run.py"),
     ("publication-cases/verify.py",),
+    ("-m", "unittest", "publication-cases/test_run.py"),
     ("ir-contract/validate.py",),
     ("ir-contract/roundtrip/check.py",),
     ("-m", "unittest", "discover", "-s", "ir-contract"),
