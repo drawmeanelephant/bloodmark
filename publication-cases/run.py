@@ -119,7 +119,9 @@ def run_case(case: Path, command: list[str], timeout: float) -> list[str]:
         except (OSError, ValueError) as exc:
             return [*errors, f"{name}: {exc}"]
         if expected["exit_code"] == 1:
-            if artifacts:
+            if artifacts is None:
+                errors.append(f"{name}: failure missing artifact directory")
+            elif artifacts:
                 errors.append(f"{name}: failure emitted artifact paths: {sorted(artifacts)}")
             if published is not None:
                 errors.append(f"{name}: failure created a publication tree")

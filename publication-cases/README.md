@@ -27,7 +27,7 @@ The adapter protocol uses the same three arguments as the acceptance runner:
 ADAPTER [ADAPTER-ARGS...] --content-root ABSOLUTE_DIR --output-dir ABSOLUTE_DIR --publication-dir ABSOLUTE_DIR
 ```
 
-Each invocation receives a fresh copy of only the case's input files. The output directory starts empty and the publication path is absent. Stdout must be empty. Failure stderr must be the compact diagnostic array with fields in `code,path,start,end,message` order and one final LF; success with no warnings has empty stderr. Exit status, stderr bytes, output inventory, and publication inventory are all checked.
+Each invocation receives a fresh copy of only the case's input files. The output directory starts empty and the publication path is absent. On failure, the output directory must still exist and be empty. Stdout must be empty. Failure stderr must be the compact diagnostic array with fields in `code,path,start,end,message` order and one final LF; success with no warnings has empty stderr. Exit status, stderr bytes, output inventory, and publication inventory are all checked.
 
 For a successful case, `expected.json` lists artifact names whose exact expected bytes live under `expected/`. The adapter writes those files under its output directory and also writes `report.json`, a canonical JSON object containing the actual `page_url` and `asset_url` values when the case pins them. The report is harness metadata derived from the adapter's publication result, not a new compiler artifact. The runner checks the published page and asset paths, exact published asset bytes, and rejects extra paths, symlinks, and non-regular entries. Page shell and HTML bytes remain outside this fixture's scope.
 
