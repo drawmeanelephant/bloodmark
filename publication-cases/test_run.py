@@ -171,14 +171,14 @@ sys.exit(0)
             self.assertFalse(marker.exists())
             self.assertTrue(any("verification failed before adapter invocation" in error for error in errors), errors)
 
-    def test_asset_expectation_points_to_figure_occurrence(self) -> None:
+    def test_asset_expectation_points_to_whole_figure_record(self) -> None:
         case = CASE / "cases" / "route-and-asset-url"
         source = (case / "source.bmark").read_bytes()
-        literal = '"asset:img/a & 雪%20.png"'.encode("utf-8")
-        self.assertEqual(source.rindex(literal), 183)
+        figure = 'Figure { src: "asset:img/a & 雪%20.png", alt: "Snow", caption: "Image" }'.encode("utf-8")
+        self.assertEqual(source.index(figure), 169)
         graph = json.loads((case / "expected" / "dependencies.json").read_bytes())
-        self.assertEqual(graph["edges"][0]["at"], {"path": "source.bmark", "start": 183, "end": 209})
-        self.assertEqual(source[183:209], literal)
+        self.assertEqual(graph["edges"][0]["at"], {"path": "source.bmark", "start": 169, "end": 242})
+        self.assertEqual(source[169:242], figure)
 
 
 if __name__ == "__main__":

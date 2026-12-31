@@ -125,6 +125,9 @@ def check_artifacts(artifacts, inputs):
     dependencies = artifacts["dependencies"]
     sources = artifacts["sources"]
 
+    if body["page"] != "main" or alpha_body["page"] != "alpha":
+        raise SemanticError("unexpected edges page ids")
+
     source_span_matches(inputs, FIG_B, b'Figure { src: "asset:images/b.png", alt: "Image B", caption: "B.", decorative: false }')
     source_span_matches(inputs, FIG_A, b'Figure { src: "asset:images/a.png", alt: "Image A", caption: "A.", decorative: false }')
     source_span_matches(inputs, INC_M, b'Include { path: "includes/part.bmark" }')

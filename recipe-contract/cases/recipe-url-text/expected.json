@@ -1,0 +1,26 @@
+{
+  "name": "recipe-url-text",
+  "kind": "accept",
+  "exit_code": 0,
+  "page": {
+    "id": "recipe-url-text",
+    "title": "Recipe URL",
+    "output_path": "recipe-url-text/index.html",
+    "url": "/recipe-url-text/"
+  },
+  "recipe": {
+    "text": "Visit https://example.com for more.\n",
+    "literal_span": {
+      "path": "source.bmark",
+      "start": 197,
+      "end": 236,
+      "span_text": "\"Visit https://example.com for more.\\n\""
+    },
+    "adapter_markdown_path": "expected/adapter.md",
+    "facet_path": "expected/facet.json",
+    "node_path": "expected/recipe-node.json",
+    "html_path": "expected/page.html",
+    "recipe_ref_edges": []
+  },
+  "diagnostics": []
+}

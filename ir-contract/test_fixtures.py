@@ -42,6 +42,21 @@ class FixtureTests(unittest.TestCase):
                 checker = load_checker(name)
                 checker.check_case()
 
+    def test_mutated_page_scalar_fails_fixture_check(self):
+        for name in FIXTURES:
+            checker, artifacts, inputs, raw = baseline(name)
+            for body_name, provenance_name in checker.PAIRS:
+                with self.subTest(fixture=name, pair=body_name):
+                    modified = copy.deepcopy(artifacts)
+                    modified[body_name]["page"] = "mutated"
+                    modified[provenance_name]["page"] = "mutated"
+                    changed_raw = dict(raw)
+                    changed_raw[body_name] = canonical_bytes(modified[body_name])
+                    changed_raw[provenance_name] = canonical_bytes(modified[provenance_name])
+                    validated = validate_raw(checker.CASE, changed_raw, checker.PAIRS, inputs)
+                    with self.assertRaisesRegex(SemanticError, "unexpected .*page id"):
+                        checker.check_artifacts(validated, inputs)
+
     def test_missing_and_extra_provenance_pointers_fail(self):
         checker, artifacts, inputs, _ = baseline("escapes")
 

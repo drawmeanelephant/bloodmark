@@ -1,6 +1,6 @@
 # Blood Mark 1.0 implementation specification
 
-Status: proposed contract under review; **not ready for implementation handoff**. The independent review found blocking contradictions and missing acceptance fixtures. `MUST`, `MUST NOT`, and `SHOULD` express intended normative requirements once those findings are resolved. See DESIGN.md for repository findings and rationale.
+Status: approved for implementation handoff as the Milestone 0 contract baseline, frozen at revision `bloodmark-m0-freeze-1`. `MUST`, `MUST NOT`, and `SHOULD` are normative requirements. Independent review findings and their resolutions are recorded in [REVIEW.md](REVIEW.md); remaining implementation milestones and recovery packs are tracked in [WORKPLAN.md](WORKPLAN.md). [DESIGN.md](DESIGN.md) is historical rationale only.
 
 > **Bloodmark** is a publishing engine. Just as the Markdown engine turns Markdown into HTML, Bloodmark turns Blood-syntax data records (`.bmark`: typed documents, fragments, includes, components) into processed output — HTML pages plus structured targets (body/provenance/dependency/source artifacts). It powers sites on its own; Markdown is a peer front door, not a prerequisite or a conversion step.
 

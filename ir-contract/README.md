@@ -11,7 +11,7 @@ python3 -m venv /tmp/bloodmark-checks
 /tmp/bloodmark-checks/bin/python3 -m unittest discover -s ir-contract
 ```
 
-The integrator should add `("ir-contract/check_fixtures.py",)` to the command list in `verify.py`; `python3 -m unittest discover -s ir-contract` already discovers the fixture mutation tests in `test_fixtures.py`.
+The root `verify.py` runs `("ir-contract/check_fixtures.py",)`; `python3 -m unittest discover -s ir-contract` discovers the fixture mutation tests in `test_fixtures.py`.
 
 ## Structural schema and examples
 
@@ -21,7 +21,7 @@ The schema cannot establish pointer resolution or coverage, span ordering, graph
 
 ## Canonical fixture set
 
-Every fixture below contains hand-authored source inputs and expected canonical artifacts derived from [IR-CONTRACT.md](../IR-CONTRACT.md). The expected bytes are candidates for independent review and freeze, not compiler output. Each fixture has a `check.py` that validates schema, canonical serialization, complete provenance pointer coverage, source-anchor spans, relations, endnote order and its specific anchors.
+Every fixture below contains hand-authored source inputs and expected canonical artifacts derived from [IR-CONTRACT.md](../IR-CONTRACT.md). The expected bytes have passed independent contract review and are the frozen contract baseline at revision `bloodmark-m0-freeze-1`, not compiler output. Each fixture has a `check.py` that validates schema, canonical serialization, complete provenance pointer coverage, source-anchor spans, relations, endnote order and its specific anchors.
 
 | Fixture | Coverage |
 |---|---|

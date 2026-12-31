@@ -1,6 +1,6 @@
 # Repeated and nested include fixture
 
-These are hand-authored candidate expectations for freeze, not compiler output. The source tree under `inputs/` uses LF and has three files:
+These are hand-authored, independently reviewed contract expectations in the frozen baseline at revision `bloodmark-m0-freeze-1`, not compiler output. The source tree under `inputs/` uses LF and has three files:
 
 - `pages/repeated.bmark` (413 bytes) expands `includes/outer.bmark` twice and `includes/inner.bmark` twice.
 - `includes/outer.bmark` (198 bytes) contains one paragraph and includes `includes/inner.bmark` once.

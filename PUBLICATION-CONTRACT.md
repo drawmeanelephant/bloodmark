@@ -1,6 +1,6 @@
 # Blood Mark publication profile v1
 
-Contract baseline for both hosts. The logical profile identifier is `publication-v1`. A host binding that selects this profile MUST select `publication-v1` explicitly and MUST NOT alter legacy discovery, graph exports or output defaults. The conformance adapter protocol under [Publication diagnostics](#publication-diagnostics) is the normative host invocation surface for the publication fixtures. This contract leaves existing Boris discovery, graph exports and output behavior unchanged.
+Contract baseline for both hosts, frozen at revision `bloodmark-m0-freeze-1` with contract and fixture hashes in `FREEZE.json`. The logical profile identifier is `publication-v1`. A host binding that selects this profile MUST select `publication-v1` explicitly and MUST NOT alter legacy discovery, graph exports or output defaults. The conformance adapter protocol under [Publication diagnostics](#publication-diagnostics) is the normative host invocation surface for the publication fixtures. This contract leaves existing Boris discovery, graph exports and output behavior unchanged.
 
 ## Snapshot and ownership
 
@@ -113,6 +113,8 @@ Every content message pinned by a fixture in `publication-cases/cases/` is norma
 | Include cycle | EINCLUDE | `include cycle detected` |
 | Missing need | ENEED | `missing need "NEED" required by expanded page` |
 | Missing page or fragment heading | ELINK | `page "ID" has no heading "FRAGMENT"` |
+| Missing recipe reference target | ELINK | `recipe reference target "ID" not found in the page graph` |
+| Invalid recipe reference page ID | ELINK | `recipe reference target "ID" is not a valid page id` |
 | Unsafe URL scheme | ELINK | `URL scheme "SCHEME" is not allowed` |
 | Protocol-relative URL | ELINK | `protocol-relative URL is not allowed` |
 | Relative URL | ELINK | `relative URL is not allowed` |

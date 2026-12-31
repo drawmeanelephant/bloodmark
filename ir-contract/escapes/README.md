@@ -1,6 +1,6 @@
 # String escape and merged origin fixture
 
-These are hand-authored candidate expectations for freeze, not compiler output. `inputs/pages/escapes.bmark` uses LF and contains two nonempty `Text` records separated by an omitted empty `Text` record.
+These are hand-authored, independently reviewed contract expectations in the frozen baseline at revision `bloodmark-m0-freeze-1`, not compiler output. `inputs/pages/escapes.bmark` uses LF and contains two nonempty `Text` records separated by an omitted empty `Text` record.
 
 Anchors are zero-based half-open UTF-8 byte offsets:
 

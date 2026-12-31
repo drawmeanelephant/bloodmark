@@ -1,6 +1,6 @@
-# Embedded recipe contract, version 1 candidate
+# Embedded recipe contract, version 1
 
-Status: frozen candidate baseline for the Milestone 0 recipe decision; neither host is claimed to implement it yet. Expected messages, spans and fixture bytes below are hand-authored from the pinned seam and the pinned Blood Mark contracts, and have not completed independent review or host conformance. Changes to fixture bytes require contract review.
+Status: contract baseline for the Milestone 0 recipe decision, independently reviewed and frozen at revision `bloodmark-m0-freeze-1`; neither host is claimed to implement it yet. Expected messages, spans and fixture bytes below are hand-authored from the pinned seam and the pinned Blood Mark contracts. Changes to fixture bytes require contract review.
 
 ## Release pin and boundary
 
@@ -16,15 +16,15 @@ A release lock MUST record the complete adapter source identity, the Oliver sour
 
 `Recipe { text: STRING }` has exactly one required field `text`, whose decoded UTF-8 bytes are one Cooklang body. A page may contain multiple independent `Recipe` blocks; they are not flattened into the legacy `graph.json` v0.4 single facet.
 
-Frontmatter is forbidden. Before invoking the adapter, reject a decoded body that begins with `---` followed by EOF, LF, or CRLF. That initial line is an `ERECIPE` error at the decoded `---` range, with message `recipe frontmatter is forbidden`; do not let the legacy body-only seam warn and degrade it. Trailing spaces after `---` do not match this rule and are ordinary adapter input.
+Frontmatter is forbidden. Before invoking the adapter, reject a decoded body whose first line is a frontmatter opener as the pinned seam recognizes it: the first three bytes are exactly `---`, followed only by zero or more ASCII spaces or tabs, and then EOF, LF, CRLF, or a lone CR. This rejects both closed and unclosed frontmatter, including trailing spaces or tabs, before the seam can strip or warn about it. Emit `ERECIPE` at the decoded `---` range `[0,3)` with message `recipe frontmatter is forbidden`; do not invoke the adapter and do not let the legacy body-only seam warn and degrade it.
 
 Otherwise apply the pinned adapter exactly once per `Recipe` node, with its escaping, limits and field extraction unchanged:
 
 1. Feed the decoded `text` to `boris-cooklang-seam-v1`.
 2. Copy adapter `ingredients`, `cookware`, and `timers` into the `recipe` body node in authored occurrence order. Preserve exact `name`, `amount`, `unit`, `preparation`, and `recipe_ref` strings without numeric conversion, scaling, merging or inference. An absent ingredient reference maps to `""`; a present reference uses the adapter's normalized ID (with `./` and a trailing `.cook` removed). This differs from legacy `graph.json`'s `recipeRef: null` and camel-case key.
-3. Take the adapter's complete Markdown output and parse it into `blocks` under the publication Markdown profile: CommonMark 0.31.2 with the selected GFM 0.29-gfm extensions of [SPEC.md](SPEC.md) section 4, the same profile used for `Markdown { text: STRING }`. Generated Markdown is data output, never Blood Mark source and never trusted HTML.
+3. Take the adapter's complete Markdown output and parse it into `blocks` under the CommonMark 0.31.2 profile with GFM extensions disabled, the same rules as a `commonmark` value in [SPEC.md](SPEC.md) section 1. The adapter escapes author-controlled Markdown structure, and disabling extensions keeps author URL-like text in steps from becoming GFM extended autolinks. Generated Markdown is data output, never Blood Mark source and never trusted HTML.
 4. Generated `## Ingredients`, `## Cookware`, and `## Method` groups appear only when emitted by the seam; author sections become `###` headings, notes become blockquotes, and steps become ordered-list items. They are ordinary body blocks at the recipe's position. Do not insert a second ingredient list or infer steps from the flat facet.
-5. Only unescaped adapter-generated `[[id]]` tokens are recipe wiki links. The adapter escapes all author-written `[` and `]`, so no other wiki syntax can reach this step. Convert each such token to a resolved `link` inline node with destination `/<id>/` under [PUBLICATION-CONTRACT.md](PUBLICATION-CONTRACT.md) routes, null title, and one plain-text child equal to the target page's validated `title`; this default label matches the existing Boris `[[id]]` behavior for a titled page. Do not parse generated Markdown as containing author HTML or author links.
+5. Only unescaped adapter-generated `[[id]]` tokens are recipe wiki links. The adapter escapes all author-written `[` and `]`, and because generated Markdown is parsed with extensions disabled, no author-written Markdown link, raw HTML or GFM extended autolink can arise. Convert each such token to a resolved `link` inline node with destination `/<id>/` under [PUBLICATION-CONTRACT.md](PUBLICATION-CONTRACT.md) routes, null title, and one plain-text child equal to the target page's validated `title`; this default label matches the existing Boris `[[id]]` behavior for a titled page. Do not parse generated Markdown as containing author HTML or author links.
 6. Generated headings receive IDs from their CommonMark plain text using the exact algorithm in [SPEC.md](SPEC.md) section 4, share the page heading-ID namespace, and are validated in the final expanded page. Heading order and collisions are checked after include expansion; collisions fail `EHEADING`. Multiple recipe nodes remain independent.
 
 [IR-CONTRACT.md](IR-CONTRACT.md) defines the closed `recipe` block schema. [RENDER-CONTRACT.md](RENDER-CONTRACT.md) and the pinned CommonMark HTML serialization define output bytes.
@@ -33,7 +33,7 @@ Otherwise apply the pinned adapter exactly once per `Recipe` node, with its esca
 
 For each ingredient in the node with nonempty `recipe_ref`:
 
-- Require the normalized ID to satisfy the lowercase [SPEC.md](SPEC.md) page-ID grammar (`[a-z0-9]+(-[a-z0-9]+)*` segments). The adapter's own grammar also permits uppercase characters; Blood Mark does not, and never case-folds IDs.
+- Require the normalized ID to satisfy the lowercase [SPEC.md](SPEC.md) page-ID grammar (`[a-z0-9]+(-[a-z0-9]+)*` segments). The adapter's own grammar also permits uppercase characters, underscores and dots; Blood Mark does not, and never case-folds IDs.
 - Resolve the ID in the same frozen content snapshot as the containing page. It must name an existing page. A missing target or an ID outside the Blood Mark page grammar fails `ELINK`; do not emit a successful body or graph.
 - Emit one `recipe_ref` dependency edge per authored ingredient occurrence from the owning page or include file, with the include chain required by IR-CONTRACT. Repeated occurrences produce repeated edges, even when their spans are identical.
 - Resolve the generated wiki link to the same page and output URL, but do not emit an additional `links` edge for that synthetic link.
@@ -55,7 +55,7 @@ The pre-adapter check above emits `ERECIPE` with message `recipe frontmatter is 
 
 Map adapter fatal `ECOOKLANG` refusal to publication `ERECIPE` with the adapter message unchanged (do not add or strip the `ECOOKLANG` name). The pinned seam's complete fatal message set is:
 
-- `control characters are unsupported in Cooklang bodies` for U+0000–U+0008, U+000B, U+000C, U+000E–U+001F and U+007F in an author-controlled span. Tab, LF and CR are allowed.
+- `control characters are unsupported in Cooklang bodies` for U+0000–U+0008, U+000B, U+000C and U+000E–U+001F in an author-controlled span. Tab, LF and CR are allowed. U+007F (DEL) is not refused by the pinned seam and is outside this fatal set.
 - `` Cooklang timer needs a name or a `{duration}` `` for an empty timer such as `~{}`.
 - `` Cooklang section needs a name between its `=` markers` ``.
 - `` Cooklang recipe reference is not a valid page id: use `./` plus a content-root-relative path without traversal, whitespace, or `|`, `[`, `]`, `#`, `?`, `%` `` when `./` is absent, the normalized ID or display name is empty, or traversal/absolute forms are used.
@@ -75,12 +75,13 @@ Map each adapter warning to `WRECIPE`. The publication message is `<adapter-iden
 boris-cooklang-seam-v1: <warning-identity>: <detail>
 ```
 
-The pinned warning identities and details are:
+The reachable publication warning identities and details are:
 
 - `unclosed-braces`: `` unclosed `{` (no `}` on the line) `` — a `{` with no closing `}` on the line. The literal degrades to escaped text.
 - `unclosed-preparation`: `` unclosed preparation `(` (no `)` on the line) `` — a `(` after an ingredient's `{quantity}` with no closing `)`. The literal degrades to escaped text.
 - `unclosed-block-comment`: `` unclosed block comment `[-` (no `-]` in the step) `` — a dangling `[-`. The literal degrades to escaped text.
-- `unclosed-frontmatter`: `` front matter fence `---` never closed `` or `` front matter fence `+++` never closed `` — retained for adapter completeness; the explicit initial-`---` prohibition above takes precedence, so publication rejects that input before the adapter.
+
+`unclosed-frontmatter` is not reachable through this contract. The pre-adapter rule above rejects every opener the pinned `.yaml` seam recognizes, and the seam never enters Oliver's TOML (`+++`) mode: it calls `oliver_cooklang.cooklang.parse(..., .{})`, which maps `.none` to `.yaml`, so `frontmatter.fenceFor(.yaml)` is always `---`. The raw seam can emit `unclosed-frontmatter: front matter fence `---` never closed` in other integrations; publication must not rely on it.
 
 For example, the warning for `Add @flour{200%g to the bowl.\n` is exactly:
 
@@ -110,17 +111,17 @@ The following decoded-body positions were verified against the pinned seam:
 | `Add @flour{200%g to the bowl.\n` | warning | line 1, byte column 11 (`{`, decoded offset 10) | `WRECIPE`: `` boris-cooklang-seam-v1: unclosed-braces: unclosed `{` (no `}` on the line) `` |
 | `Prépare.\nAjoute @flour{200%g\n` | warning | line 2, byte column 14 (`{`, decoded offset 23) | `WRECIPE`: `` boris-cooklang-seam-v1: unclosed-braces: unclosed `{` (no `}` on the line) `` |
 
-For a `Recipe` reference whose adapter ID is missing or invalid in the page graph, emit `ELINK` at the enclosing `text` literal span with message `recipe reference target "<id>" not found in the page graph` or `recipe reference target "<id>" is not a valid page id`. This fixture-local message is proposed for independent review; it does not change generic wiki-link diagnostics from other contracts.
+For a `Recipe` reference whose adapter ID is missing or invalid in the page graph, emit `ELINK` at the enclosing `text` literal span with message `recipe reference target "<id>" not found in the page graph` or `recipe reference target "<id>" is not a valid page id`. Both messages are normative in [PUBLICATION-CONTRACT.md](PUBLICATION-CONTRACT.md) and are pinned by fixtures; they do not change generic wiki-link diagnostics from other contracts.
 
 ## Rendering
 
-Render only the recipe node's `blocks`, in order, with the same validated body renderer and pinned CommonMark 0.31.2 HTML serialization used for other body blocks. There is no recipe wrapper element, recipe CSS class, or additional HTML projection. The `ingredients`, `cookware`, and `timers` arrays are metadata and MUST NOT render a second time. Generated headings serialized from Markdown carry their publication `id` attributes; resolved recipe links carry their canonical page URL and target-title label. Emit no island script for recipe content alone: recipes are not one of the five component types. Endnotes, note references, and the pony follow the ordinary page-tail order in [RENDER-CONTRACT.md](RENDER-CONTRACT.md); the page shell and stylesheet use the exact candidate bytes in that contract.
+Render only the recipe node's `blocks`, in order, with the same validated body renderer and pinned CommonMark 0.31.2 HTML serialization used for other body blocks. There is no recipe wrapper element, recipe CSS class, or additional HTML projection. The `ingredients`, `cookware`, and `timers` arrays are metadata and MUST NOT render a second time. Generated headings serialized from Markdown carry their publication `id` attributes; resolved recipe links carry their canonical page URL and target-title label. Emit no island script for recipe content alone: recipes are not one of the five component types. Endnotes, note references, and the pony follow the ordinary page-tail order in [RENDER-CONTRACT.md](RENDER-CONTRACT.md); the page shell and stylesheet use the exact pinned bytes in that contract.
 
 The accepted simple examples in [recipe-contract](recipe-contract/README.md) pin exact adapter Markdown, flat facet, recipe-node JSON, resolved link URL, repeated-reference edges, page HTML and generated heading IDs. Those bytes rely on the pinned CommonMark HTML serialization for headings and lists and on RENDER-CONTRACT's page shell; no recipe-specific serializer is introduced. Unresolved CommonMark serializer details outside these fixtures remain governed by the pinned upstream corpus and the rendering contract.
 
 ## Fixtures, verifier and remaining work
 
-The hand-authored fixtures under [recipe-contract/cases](recipe-contract/cases) are a frozen candidate baseline, not compiler output and not proof of either host's conformance. They cover preparation/timer, a recipe reference with target title and graph edge, repeated recipe-reference occurrences retaining duplicate edges, frontmatter rejection, empty-timer refusal, unclosed-braces warning degradation, multibyte/escaped-newline source mapping, and a missing recipe target. Run:
+The hand-authored fixtures under [recipe-contract/cases](recipe-contract/cases) are the reviewed contract baseline, not compiler output and not proof of either host's conformance. They cover preparation/timer, a recipe reference with target title and graph edge, repeated recipe-reference occurrences retaining duplicate edges, frontmatter rejection including trailing-space fence recognition, empty-timer refusal, unclosed-braces warning degradation, multibyte/escaped-newline source mapping, a missing recipe target, an invalid page ID after adapter normalization, and author URL text remaining plain text with GFM extensions disabled. Run:
 
 ```sh
 python3 recipe-contract/verify.py
@@ -130,4 +131,4 @@ python3 -m unittest recipe-contract/test_verify.py
 
 `verify.py` checks fixture inventory, parser-contract decoded string mapping, diagnostic shape/order/messages, canonical recipe-node/facet/dependency JSON, adapter Markdown-to-block consistency, resolved URLs, graph endpoints and spans, generated heading IDs, and exact page HTML bytes. Its mutation tests prove those checks reject changed spans, messages, canonical bytes, facet/graph/HTML expectations and extra expected artifacts. `test-oracle.sh` exports the pinned Boris commit and runs `oracle.zig` against the locked Oliver dependency; it checks adapter output, exact warning/fatal messages and adapter line/column positions, not publication rendering or source maps. Neither check invokes a host compiler.
 
-Still required before freezing implementation gates: independent review of the diagnostic wording and span policy (especially the recipe-reference fallback and the target-title default link label), host-level conformance tests on both implementations and the pinned oracle for warnings, refusals, bounds, repeated occurrences and includes, generated-heading collisions in expanded pages, and inclusion of these fixture files in the root `goldens.json` freeze manifest. The recipe pin remains separate from the legacy parity oracle.
+Still required before recipe implementation gates can close: host-level conformance tests on both implementations and the pinned oracle for warnings, refusals, bounds, repeated occurrences and includes, and generated-heading collisions in expanded pages. The recipe pin remains separate from the legacy parity oracle.

@@ -1,6 +1,6 @@
 # Sorted dependency edge fixture
 
-These are hand-authored candidate expectations for freeze, not compiler output. The LF input tree contains two pages and one fragment:
+These are hand-authored, independently reviewed contract expectations in the frozen baseline at revision `bloodmark-m0-freeze-1`, not compiler output. The LF input tree contains two pages and one fragment:
 
 - `inputs/pages/main.bmark` (698 bytes): heading, two figures in source order `images/b.png` then `images/a.png`, a paragraph citing source `book`, and an include of `includes/part.bmark`.
 - `inputs/pages/alpha.bmark` (279 bytes): heading and a paragraph with a `Wiki` link to page `main`.

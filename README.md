@@ -4,7 +4,7 @@
 
 > **Bloodmark** is a publishing engine. Just as the Markdown engine turns Markdown into HTML, Bloodmark turns Blood-syntax data records (`.bmark`: typed documents, fragments, includes, components) into processed output — HTML pages plus structured targets (body/provenance/dependency/source artifacts). It powers sites on its own; Markdown is a peer front door, not a prerequisite or a conversion step.
 
-Blood Mark is the shared language and publication contract for that engine: `.bmark` files use a closed, data-only subset of Blood syntax. This repository contains the [specification](SPEC.md), [workplan](WORKPLAN.md), linked contracts and shared test data for the Blood and Zig Boris implementations. Neither compiler is included here. The contract text and fixture pins are finalized by the Milestone 0 freeze; the frozen revision identifier is recorded by that freeze.
+Blood Mark is the shared language and publication contract for that engine: `.bmark` files use a closed, data-only subset of Blood syntax. This repository contains the [specification](SPEC.md), [workplan](WORKPLAN.md), linked contracts and shared test data for the Blood and Zig Boris implementations. Neither compiler is included here. The contract text and fixture pins are frozen at revision `bloodmark-m0-freeze-1`; [FREEZE.json](FREEZE.json) records the contract hashes and fixture corpus digest.
 
 ## Verify the contracts
 
@@ -25,7 +25,7 @@ The [syntax protocol](parser-contract/PROTOCOL.md), [Markdown runner](upstream/R
 
 The combined checks verify [the IR and rendering baseline](goldens.json) before running the tests. Treat changes to expected files and their hashes as contract changes requiring independent review. Preserve exact line endings when editing fixtures, especially the CRLF [roundtrip page](ir-contract/roundtrip/inputs/pages/roundtrip.bmark).
 
-The [recipe oracle](recipe-contract/README.md#pinned-seam-check) runs separately with Zig 0.17.1 and a local Boris repository. It tests the existing Cooklang adapter at its own revision. It does not certify the complete publication pipeline.
+The [recipe oracle](recipe-contract/README.md#pinned-seam) runs separately with Zig 0.17.1 and a local Boris repository. It tests the existing Cooklang adapter at its own revision. It does not certify the complete publication pipeline.
 
 ## Host checks
 

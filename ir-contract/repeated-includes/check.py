@@ -58,6 +58,9 @@ def check_artifacts(artifacts, inputs):
     dependencies = artifacts["dependencies"]
     sources = artifacts["sources"]
 
+    if body["page"] != "repeated":
+        raise SemanticError("unexpected repeated-include page id")
+
     expected_texts = ["Repeated", "Outer.", "Inner.", "Inner.", "Outer.", "Inner.", "Inner."]
     if [block["kind"] for block in body["blocks"]] != ["heading"] + ["paragraph"] * 6:
         raise SemanticError("unexpected repeated-include block kinds")

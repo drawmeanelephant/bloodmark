@@ -85,6 +85,9 @@ def check_artifacts(artifacts, inputs):
     body = artifacts["body"]
     provenance = artifacts["provenance"]
 
+    if body["page"] != "escapes":
+        raise SemanticError("unexpected escapes page id")
+
     token1 = data[LITERAL1[1]:LITERAL1[2]]
     token2 = data[LITERAL2[1]:LITERAL2[2]]
     token3 = data[LITERAL3[1]:LITERAL3[2]]

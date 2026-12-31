@@ -489,7 +489,7 @@
     {
       "path": "cases/route-and-asset-url/expected/dependencies.json",
       "size": 336,
-      "sha256": "1839e4430b127bffd5d9a3d5d08dc53f3d82680a26b76c436ac42adb1f8d2ec7"
+      "sha256": "b746cf669f45cd71bc24f83bae35d10b6df3eb6ca6b7894caa7b820ef0481b35"
     },
     {
       "path": "cases/route-and-asset-url/expected/sources.json",

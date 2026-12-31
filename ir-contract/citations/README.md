@@ -1,6 +1,6 @@
 # Source registry and mixed endnote fixture
 
-These are hand-authored candidate expectations for freeze, not compiler output. `inputs/pages/citations.bmark` (768 bytes, LF) declares two sources in `zeta`, `alpha` order and one paragraph referencing citation `zeta` twice and footnotes `second` then `first`.
+These are hand-authored, independently reviewed contract expectations in the frozen baseline at revision `bloodmark-m0-freeze-1`, not compiler output. `inputs/pages/citations.bmark` (768 bytes, LF) declares two sources in `zeta`, `alpha` order and one paragraph referencing citation `zeta` twice and footnotes `second` then `first`.
 
 Anchors are zero-based half-open UTF-8 byte offsets:
 

@@ -40,7 +40,7 @@ class RecipeFixtureMutations(unittest.TestCase):
             verify.verify_tree(self.cases)
 
     def test_baseline_passes(self) -> None:
-        self.assertEqual(verify.verify_tree(self.cases), 8)
+        self.assertEqual(verify.verify_tree(self.cases), len(verify.REQUIRED_CASES))
 
     def test_cli_baseline_passes(self) -> None:
         result = subprocess.run(
@@ -48,7 +48,7 @@ class RecipeFixtureMutations(unittest.TestCase):
             capture_output=True, text=True, check=False,
         )
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("8 recipe fixture cases pass", result.stdout)
+        self.assertIn(f"{len(verify.REQUIRED_CASES)} recipe fixture cases pass", result.stdout)
 
     def test_diagnostic_span_mutation(self) -> None:
         expected = self.read_json("empty-timer")
@@ -60,6 +60,18 @@ class RecipeFixtureMutations(unittest.TestCase):
         expected = self.read_json("empty-timer")
         expected["diagnostics"][0]["span_text"] = "!"
         self.write_json("empty-timer", expected)
+        self.assert_rejected()
+
+    def test_invalid_page_id_reason_mutation(self) -> None:
+        expected = self.read_json("recipe-ref-invalid-id")
+        expected["diagnostics"][0]["message"] = 'recipe reference target "sauces/Hollandaise" not found in the page graph'
+        self.write_json("recipe-ref-invalid-id", expected)
+        self.assert_rejected()
+
+    def test_missing_post_adapter_artifact(self) -> None:
+        expected = self.read_json("recipe-ref-missing")
+        del expected["recipe"]["facet_path"]
+        self.write_json("recipe-ref-missing", expected)
         self.assert_rejected()
 
     def test_warning_message_mutation(self) -> None:

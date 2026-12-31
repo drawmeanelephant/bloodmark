@@ -1,0 +1,9 @@
+const DOCUMENT: Document = Document {
+  id: "frontmatter-trailing-space",
+  title: "Frontmatter trailing space",
+  needs: [],
+  body: [
+    Heading { level: 1, id: "frontmatter-trailing-space", text: "Frontmatter trailing space" },
+    Recipe { text: "--- \nservings: 4\n---\nMix it.\n" },
+  ],
+}

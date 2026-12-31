@@ -26,6 +26,40 @@ test "recipe reference" {
     }, r.recipe);
 }
 
+test "uppercase recipe reference is normalized by the seam" {
+    const r = try seam.toMarkdown("Pour over with @./sauces/Hollandaise{150%g}.\n", a);
+    defer r.deinit(a);
+    try std.testing.expect(r.isOk());
+    try std.testing.expectEqualStrings("## Ingredients\n\n- [[sauces/Hollandaise]] — 150 g\n\n## Method\n\n1. Pour over with Hollandaise.\n\n", r.markdown);
+    try std.testing.expectEqual(@as(usize, 0), r.warnings.len);
+    try std.testing.expectEqualDeep(seam.Recipe{
+        .ingredients = &.{.{ .name = "Hollandaise", .quantity = .{ .amount = "150", .unit = "g" }, .preparation = "", .recipe_ref = "sauces/Hollandaise" }},
+    }, r.recipe);
+}
+
+test "author URL remains literal Markdown text" {
+    const r = try seam.toMarkdown("Visit https://example.com for more.\n", a);
+    defer r.deinit(a);
+    try std.testing.expect(r.isOk());
+    try std.testing.expectEqualStrings("## Method\n\n1. Visit https://example.com for more.\n\n", r.markdown);
+    try std.testing.expectEqual(@as(usize, 0), r.warnings.len);
+    try std.testing.expectEqual(@as(usize, 0), r.recipe.ingredients.len);
+}
+
+test "trailing-space frontmatter is stripped when closed and warned when unclosed" {
+    const closed = try seam.toMarkdown("--- \nservings: 4\n---\nMix it.\n", a);
+    defer closed.deinit(a);
+    try std.testing.expect(closed.isOk());
+    try std.testing.expectEqualStrings("## Method\n\n1. Mix it.\n\n", closed.markdown);
+    try std.testing.expectEqual(@as(usize, 0), closed.warnings.len);
+
+    const unclosed = try seam.toMarkdown("--- \nservings: 4\n", a);
+    defer unclosed.deinit(a);
+    try std.testing.expect(unclosed.isOk());
+    try std.testing.expectEqual(@as(usize, 1), unclosed.warnings.len);
+    try std.testing.expectEqualStrings("unclosed-frontmatter: front matter fence `---` never closed", unclosed.warnings[0].message);
+}
+
 test "empty timer refuses" {
     const r = try seam.toMarkdown("Rest for ~{}.\n", a);
     defer r.deinit(a);

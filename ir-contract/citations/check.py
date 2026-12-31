@@ -126,6 +126,9 @@ def check_artifacts(artifacts, inputs):
     dependencies = artifacts["dependencies"]
     sources = artifacts["sources"]
 
+    if body["page"] != "citations":
+        raise SemanticError("unexpected citations page id")
+
     for anchor, expected in [
         (ROOT, None),
         (SOURCE_ZETA, b'Source { id: "zeta", title: "Zeta title", author: "Zeta Author", url: "https://example.test/zeta" }'),

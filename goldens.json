@@ -195,6 +195,14 @@
     "sha256": "144b2947774911720448b468a8e6b6b18a7c3b0fe7cd169f71cff44c3620196f",
     "size": 219
   },
+  "recipe-contract/cases/frontmatter-trailing-space/expected.json": {
+    "sha256": "2dad2f2fb3ffc5b9bb815301d1ba9996facebca18a5c29a3e8f0555e2d5d4e91",
+    "size": 623
+  },
+  "recipe-contract/cases/frontmatter-trailing-space/source.bmark": {
+    "sha256": "33c9934e4957aebd275ca2447af992d45fbd8320521c62d369ebf377e042a1a0",
+    "size": 297
+  },
   "recipe-contract/cases/frontmatter/expected.json": {
     "sha256": "961668f0d51ff608ca769bd45c65dc98b91ce05c830780e9aff2fe33ab1a61fb",
     "size": 600
@@ -226,6 +234,22 @@
   "recipe-contract/cases/preparation-timer/source.bmark": {
     "sha256": "2b2c982280d9bb59d598f665f913e4d042ad2c013fc8af6bf466a03d27c2196b",
     "size": 239
+  },
+  "recipe-contract/cases/recipe-ref-invalid-id/expected.json": {
+    "sha256": "1d4260934b6330576f57091a64303f6450ef11ff61861f6b693a4189f31ebe7e",
+    "size": 775
+  },
+  "recipe-contract/cases/recipe-ref-invalid-id/expected/adapter.md": {
+    "sha256": "2ef00dec9aa708b3ab8eb37ed44f189c4a69cf89bca460f8939fa42b0d5c2c4c",
+    "size": 95
+  },
+  "recipe-contract/cases/recipe-ref-invalid-id/expected/facet.json": {
+    "sha256": "966fa832e0df09ad635ad239cdbb19e89b0c73a7cd4e1e01f8257be05eba8657",
+    "size": 157
+  },
+  "recipe-contract/cases/recipe-ref-invalid-id/source.bmark": {
+    "sha256": "6524dd0233917644d273c24f4d23b83b051313deca225949eddc14afac8a1f77",
+    "size": 284
   },
   "recipe-contract/cases/recipe-ref-missing/expected.json": {
     "sha256": "3259b339aac75acc26472d62860cec6b3af064e2079cb1452730a51af646780c",
@@ -314,6 +338,30 @@
   "recipe-contract/cases/recipe-reference/source.bmark": {
     "sha256": "498cf27afa19193abf44a351d1f2c72b9207fac7057da38ddb9540ceef935fa2",
     "size": 267
+  },
+  "recipe-contract/cases/recipe-url-text/expected.json": {
+    "sha256": "97d530b39cd35ff1fcd313f88175be54c1e1b002e06f0fc348d8fa0cc8123f04",
+    "size": 682
+  },
+  "recipe-contract/cases/recipe-url-text/expected/adapter.md": {
+    "sha256": "0f84cdb24203b6b0e9cddee4d51097f4d9bbba7d20457dec27f9b106e63b8dfd",
+    "size": 51
+  },
+  "recipe-contract/cases/recipe-url-text/expected/facet.json": {
+    "sha256": "7d2c99be96044a0a23db4146f5dbfe75a9a07fc12120a071e46a04525c582244",
+    "size": 45
+  },
+  "recipe-contract/cases/recipe-url-text/expected/page.html": {
+    "sha256": "d2e6731ccc62beb59b7869902a946b9b5991cbb6c5d1f49cf72ade742fb399dc",
+    "size": 384
+  },
+  "recipe-contract/cases/recipe-url-text/expected/recipe-node.json": {
+    "sha256": "a48daed810099a907f7bb4b8f815df21be0c357b42448ed7c6dd1edb233f6b2a",
+    "size": 349
+  },
+  "recipe-contract/cases/recipe-url-text/source.bmark": {
+    "sha256": "0b6ab9b0881aba9a184010855eee2ecd74d848026eba14b70356d599ed18449b",
+    "size": 247
   },
   "recipe-contract/cases/source-map/expected.json": {
     "sha256": "aa0961e8ab6d1ca766b3b3a7cea9fb97ccda77c77ba0a1ee16480053d74e0011",

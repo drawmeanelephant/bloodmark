@@ -23,10 +23,13 @@ ADAPTER_IDENTITY = "boris-cooklang-seam-v1"
 REQUIRED_CASES = {
     "empty-timer",
     "frontmatter",
+    "frontmatter-trailing-space",
     "preparation-timer",
+    "recipe-ref-invalid-id",
     "recipe-ref-missing",
     "recipe-reference",
     "recipe-reference-repeated",
+    "recipe-url-text",
     "source-map",
     "unclosed-braces",
 }
@@ -47,10 +50,6 @@ ADAPTER_WARNING_DETAILS = {
     "unclosed-braces": {"unclosed `{` (no `}` on the line)"},
     "unclosed-preparation": {"unclosed preparation `(` (no `)` on the line)"},
     "unclosed-block-comment": {"unclosed block comment `[-` (no `-]` in the step)"},
-    "unclosed-frontmatter": {
-        "front matter fence `---` never closed",
-        "front matter fence `+++` never closed",
-    },
 }
 
 PAGE_ID = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*(?:/[a-z0-9]+(?:-[a-z0-9]+)*)*$")
@@ -503,7 +502,13 @@ def validate_diagnostic(
         check(expected.get("adapter_invoked") is False, f"{name}: frontmatter rejection must precede the adapter")
         check(diag["decoded_start"] == 0 and diag["decoded_end"] == 3, f"{name}: frontmatter decoded span")
         check(decoded.startswith(b"---"), f"{name}: fixture does not start with a frontmatter fence")
-        check(len(decoded) == 3 or decoded[3] == 0x0A or decoded[3:5] == b"\r\n", f"{name}: fixture fence is not an initial line")
+        fence_end = 3
+        while fence_end < len(decoded) and decoded[fence_end] in (0x20, 0x09):
+            fence_end += 1
+        check(
+            fence_end == len(decoded) or decoded[fence_end : fence_end + 1] in (b"\n", b"\r"),
+            f"{name}: fixture fence is not an initial line",
+        )
         expected_span = map_decoded_range(decoded, mapping, closing_quote, 0, 3)
         check((start, end) == expected_span, f"{name}: frontmatter mapped span mismatch")
         return
@@ -543,6 +548,8 @@ def validate_diagnostic(
     if reason == "not found in the page graph":
         check(target not in target_pages, f"{name}: target exists so missing-target ELINK is wrong")
         check(PAGE_ID.fullmatch(target) is not None, f"{name}: missing fixture target is not a valid ID")
+    else:
+        check(PAGE_ID.fullmatch(target) is None, f"{name}: invalid-page-id ELINK targets a valid ID")
     literal = expected["recipe"]["literal_span"]
     check((start, end) == (literal["start"], literal["end"]), f"{name}: recipe-ref fallback must select the enclosing recipe string")
     check(diag["span_text"] == literal["span_text"], f"{name}: recipe-ref fallback span text")
@@ -646,6 +653,20 @@ def validate_case(case_dir: Path, name: str) -> None:
         check("page" not in expected, f"{name}: rejected case must not claim page output")
         if expected.get("adapter_invoked") is False:
             check("adapter_markdown_path" not in recipe and "facet_path" not in recipe, f"{name}: pre-adapter rejection cannot have adapter artifacts")
+        elif any(diag.get("origin") == "recipe-ref-fallback" for diag in diagnostics):
+            check(
+                {"adapter_markdown_path", "facet_path"} <= set(recipe),
+                f"{name}: post-adapter rejection must pin adapter artifacts",
+            )
+            adapter_md_path = case_dir / recipe["adapter_markdown_path"]
+            facet_path = case_dir / recipe["facet_path"]
+            check(adapter_md_path.is_file(), f"{name}: missing expected adapter Markdown")
+            check(facet_path.is_file(), f"{name}: missing expected facet")
+            facet = load_canonical(facet_path, f"{name}/facet")
+            check(isinstance(facet, dict) and set(facet) == {"ingredients", "cookware", "timers"}, f"{name}: facet fields")
+            refs = [item["recipe_ref"] for item in facet["ingredients"] if isinstance(item, dict) and item.get("recipe_ref")]
+            messages = [diag["message"] for diag in diagnostics]
+            check(len(refs) == 1 and any(f'"{refs[0]}"' in message for message in messages), f"{name}: recipe reference diagnostic does not name the facet reference")
         return
 
     # Accepted case expectations.

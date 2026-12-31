@@ -1,0 +1,28 @@
+{
+  "name": "recipe-ref-invalid-id",
+  "kind": "reject",
+  "exit_code": 1,
+  "adapter_invoked": true,
+  "recipe": {
+    "text": "Pour over with @./sauces/Hollandaise{150%g}.\n",
+    "literal_span": {
+      "path": "source.bmark",
+      "start": 225,
+      "end": 273,
+      "span_text": "\"Pour over with @./sauces/Hollandaise{150%g}.\\n\""
+    },
+    "adapter_markdown_path": "expected/adapter.md",
+    "facet_path": "expected/facet.json"
+  },
+  "diagnostics": [
+    {
+      "code": "ELINK",
+      "path": "source.bmark",
+      "start": 225,
+      "end": 273,
+      "message": "recipe reference target \"sauces/Hollandaise\" is not a valid page id",
+      "span_text": "\"Pour over with @./sauces/Hollandaise{150%g}.\\n\"",
+      "origin": "recipe-ref-fallback"
+    }
+  ]
+}

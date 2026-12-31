@@ -1,0 +1,9 @@
+const DOCUMENT: Document = Document {
+  id: "recipe-ref-invalid-id",
+  title: "Invalid recipe ref",
+  needs: [],
+  body: [
+    Heading { level: 1, id: "recipe-ref-invalid-id", text: "Invalid recipe ref" },
+    Recipe { text: "Pour over with @./sauces/Hollandaise{150%g}.\n" },
+  ],
+}

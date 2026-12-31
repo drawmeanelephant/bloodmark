@@ -102,8 +102,8 @@ def main():
             if expected.get('asset_url')!='/_assets/img/a%20%26%20%E9%9B%AA%2520.png': fail('asset URL expectation')
             if artifacts!=['dependencies.json','sources.json']: fail('route artifact inventory')
             edge=loaded['dependencies.json']['edges'][0]
-            if edge['relation']!='uses_asset' or edge['at']!={'path':'source.bmark','start':183,'end':209}: fail('asset occurrence span')
-            if (case/'source.bmark').read_bytes()[183:209]!='"asset:img/a & 雪%20.png"'.encode('utf-8'): fail('asset occurrence bytes')
+            if edge['relation']!='uses_asset' or edge['at']!={'path':'source.bmark','start':169,'end':242}: fail('asset occurrence span')
+            if (case/'source.bmark').read_bytes()[169:242]!=b'Figure { src: "asset:img/a & \xe9\x9b\xaa%20.png", alt: "Snow", caption: "Image" }': fail('asset occurrence bytes')
         if case.name=='heading-ids':
             if expected.get('page_path')!='journal/ids/index.html': fail('heading id route expectation')
             if artifacts!=['body.json','dependencies.json','sources.json']: fail('heading id artifact inventory')

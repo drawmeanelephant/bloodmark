@@ -1,0 +1,9 @@
+const DOCUMENT: Document = Document {
+  id: "recipe-url-text",
+  title: "Recipe URL",
+  needs: [],
+  body: [
+    Heading { level: 1, id: "recipe-url-text", text: "Recipe URL" },
+    Recipe { text: "Visit https://example.com for more.\n" },
+  ],
+}
