@@ -1,4 +1,4 @@
-"""Exercise missing paths and diagnostic ordering against the exact pinned comparator."""
+"""Exercise changed bytes, paths, exit status, and diagnostic order against the pinned comparator."""
 import hashlib
 import os
 from pathlib import Path
@@ -23,17 +23,20 @@ def main():
         base = {"exit": 1, "stdout": "", "stderr": "first\nsecond\n", "tree": {"x": "0" * 64}}
         if compare(base, base):
             raise SystemExit("Identity failed")
-        for prefix, changed in [
-            ("tree: missing in candidate:", dict(tree={})),
-            ("tree: extra in candidate:", dict(tree={**base["tree"], "y": "1" * 64})),
-            ("tree: bytes differ:", dict(tree={"x": "1" * 64})),
-            ("stderr line", dict(stderr="second\nfirst\n")),
-            ("exit:", dict(exit=0)),
-        ]:
+        mutations = [
+            ("changed bytes", "tree: bytes differ:", dict(tree={"x": "1" * 64})),
+            ("missing path", "tree: missing in candidate:", dict(tree={})),
+            ("extra path", "tree: extra in candidate:", dict(tree={**base["tree"], "y": "1" * 64})),
+            ("exit status", "exit:", dict(exit=0)),
+            ("diagnostic order", "stderr line", dict(stderr="second\nfirst\n")),
+        ]
+        for label, prefix, changed in mutations:
             diffs = compare(base, dict(base, **changed))
             if len(diffs) != 1 or not diffs[0].startswith(prefix):
-                raise SystemExit(f"Failed to isolate mutation {prefix}: {diffs}")
-        print("Pinned legacy comparator rejected all five isolated mutations")
+                raise SystemExit(f"Failed to isolate mutation {label}: {diffs}")
+            print(f"  detected {label}: {diffs[0]}")
+        print("Pinned legacy comparator rejected all five isolated mutations: "
+              "changed bytes, missing path, extra path, exit status, diagnostic order")
 
 
 if __name__ == "__main__":
