@@ -1,6 +1,6 @@
 # Blood Mark: historical design record
 
-**Historical, non-normative document.** This file records the early design draft and its rationale. [SPEC.md](SPEC.md) and the linked parser, IR, publication, recipe and rendering contracts are the normative reference; where this document differs, they govern.
+**Historical, non-normative document.** This file records the early design draft and its rationale. [SPEC.md](SPEC.md) and the linked parser, IR, publication, recipe and rendering contracts are the normative reference; where this document differs, they govern. The Milestone 0 contract baseline is frozen at tag `bloodmark-m0-freeze-1` (`7c8ca44`); see [WORKPLAN.md](WORKPLAN.md) for current status.
 
 **Project direction:** The primary implementation target is `drawmeanelephant/boris-blood`, the Blood rewrite. Blood Mark must also be adoptable by `drawmeanelephant/boris`, the existing Zig compiler, through an explicit front-door integration. The language, fixtures, and semantic contracts are shared; parser and integration implementations may differ. This is a portability requirement, not a claim that Zig Boris already implements Blood Mark. An absent Blood Mark feature in Zig Boris is planned integration work, not automatically a bug. A bug belongs in Zig Boris when a reproducible case violates a contract that Zig Boris already claims to implement. Record the exact revision, input, expected and actual results before filing. Do not file an issue merely because its behavior differs from a new Blood Mark requirement.
 
@@ -150,7 +150,8 @@ The current normative milestone table and gate names are in [SPEC.md](SPEC.md) s
 | 8 | Closed components and fixed island | `component-props`, `component-static-fallback`, `component-keyboard`, `component-script-once` |
 | 9 | Cross-front-door parity, archival reproducibility and pony | `frontdoor-equivalence`, `release-rebuild-bytes`, `pony-golden` |
 
-These are proposed test names, not existing tests. Every milestone also runs all
+These were proposed test names at draft time; current gate names and status are in
+[SPEC.md](SPEC.md) section 8 and [WORKPLAN.md](WORKPLAN.md). Every milestone also runs all
 prior acceptance gates. The detailed fixture inputs and expected outputs must
 be authored before the milestone is handed to an implementer.
 

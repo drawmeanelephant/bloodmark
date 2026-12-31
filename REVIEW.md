@@ -1,4 +1,6 @@
-# Independent review: Blood Mark candidate contracts
+# Independent review record
+
+> Current status: the normative contracts and fixture corpus are frozen at tag `bloodmark-m0-freeze-1` (`7c8ca44`). The findings and readiness snapshot below are preserved as historical records; see [WORKPLAN.md](WORKPLAN.md) for current status and open scope.
 
 ## Follow-up status
 
@@ -6,7 +8,7 @@ The findings below preserve the reviewed snapshot; they are historical and are n
 
 - **B1 (Pony position) is resolved in the contracts.** [SPEC.md](SPEC.md) section 7, [IR-CONTRACT.md](IR-CONTRACT.md) section 2 and [RENDER-CONTRACT.md](RENDER-CONTRACT.md) now state one tail rule: endnotes follow ordinary blocks and the Pony is rendered last, regardless of its authored position. The IR retains the authored position as semantic source position only. The [Pony case](ir-contract/pony/source.bmark) places Pony before a note reference and its [body fixture](ir-contract/pony/body.html) fixes the rendered tail order.
 - **B2 (isolated oracle gate) is no longer absent.** [oracle/run.py](oracle/run.py) exports the pinned Zig Boris `b19bccc3b3acb8be20692d6c7c32750affc982be` and legacy parity harness `643ac976799cb9a1086f6725368b762c82aa4ac6`, builds in a temporary directory, runs the pinned harness self-test, and rejects a real compiler wrapper with mutated stdout; the recorded run passed 83/83 oracle self-comparisons. [host-checks/check_mutations.py](host-checks/check_mutations.py) verifies the pinned comparator rejects missing and extra paths, changed bytes, reversed stderr diagnostics and changed exit status. [host-checks/parity.py](host-checks/parity.py) runs the pinned `--m2` legacy comparison, recorded at 432/432. Remaining scope: the inherited comparator compares decoded stream lines, so raw binary stream equivalence, cross-platform rebuilds and a paired new-profile host comparison remain open.
-- **B3 (Milestone 1 evidence) is broader but not a complete M1 gate.** The [include and span fixture](ir-contract/roundtrip/README.md) now covers CRLF, a multibyte scalar, an escaped newline, an include chain and merged Text origins; key-order stability checks and graph and endnote mutations were added; and the starter comparator compares provenance bytes exactly. Independently reviewed fixture pairs covering the full `ir-schema-golden`, `ir-span-roundtrip` and `ir-stable-bytes` gates and real compiler output remain required before M1 is ready.
+- **B3 (Milestone 1 evidence) is covered by the frozen fixture families; M1 still needs host evidence.** The [include and span fixture](ir-contract/roundtrip/README.md), repeated-include, escape, edge, citation and Pony families are hand-authored, independently reviewed and frozen in the baseline; key-order stability checks and graph and endnote mutations were added, and the starter comparator compares provenance bytes exactly. Real compiler output against those fixtures remains required before M1 is ready.
 
 The full verifier passes with the documented dependencies installed.
 

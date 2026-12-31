@@ -1,6 +1,6 @@
 # Language and inclusion contract proposal
 
-Review status: proposed replacement for the corresponding portions of SPEC.md, not yet a frozen implementation contract. It resolves the inline and inclusion contradictions without changing existing CommonMark syntax. It does not assert that a standalone `.bmark` file type-checks as Blood: it uses a closed syntactic subset of Blood and implicit schema names. Blood's own type checker is not run on documents. A future goal of actual Blood type-checking requires publishing schema declarations and proving every allowed literal against a pinned Blood compiler.
+Status: historical proposal, superseded by [SPEC.md](SPEC.md), [IR-CONTRACT.md](IR-CONTRACT.md) and [parser-contract/README.md](parser-contract/README.md). Not normative. It records the proposal that resolved the inline and inclusion contradictions without changing existing CommonMark syntax. It does not assert that a standalone `.bmark` file type-checks as Blood: it describes a closed syntactic subset of Blood with implicit schema names, and Blood's own type checker is not run on documents. Actual Blood type-checking remains a future goal requiring published schema declarations and a pinned-compiler proof.
 
 ## Source envelope
 
@@ -62,10 +62,6 @@ const FRAGMENT: Fragment = Fragment {
 
 The example presumes an `about` page exists. It illustrates the proposed source and dependency rules; it is not a frozen test fixture or proof of standalone Blood type-checking.
 
-## Required independently reviewed acceptance cases
+## Historical handoff list
 
-Before parser handoff, freeze source and expected diagnostics/IR for: root type mismatch; duplicate/unknown/missing field; empty/nonempty paragraph; concatenation of Text, Wiki, Note and Cite in the same paragraph; inline Markdown forbidden line break, link, image and HTML; string escape source mapping; LF/CRLF and lone CR; include one fragment successfully; direct and indirect cycle; repeated fragment with and without duplicate IDs; include of page and page discovered in includes; nested depth 32 and 33; direct fragment needs versus page transitive closure; and a missing fragment where no output tree is changed. The reviewer must own expected fixtures independently from Luna's implementation.
-
-## Still open outside this proposal
-
-The exact source registry and graph artifact; real Blood type-checking as opposed to syntax; complete inline CommonMark AST policy; Markdown engine support for exact GFM; heading slug compatibility; all renderer bytes and error-message/phase-order contracts; complete schema and golden files; repository/module integration boundaries. Do not hand the full spec to an implementer until those are resolved and fixtures reviewed.
+At proposal time this list was open; the source, IR and publication fixtures now live under `parser-contract/`, `ir-contract/` and `publication-cases/`. The remaining open gates are tracked in [WORKPLAN.md](WORKPLAN.md): real Blood type-checking as opposed to syntax remains outside the frozen contract, and real host conformance evidence remains an implementation gate.

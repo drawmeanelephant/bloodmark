@@ -1,6 +1,6 @@
 # Portable integration and IR proposal
 
-Status: design proposal for the spec owner, not a finished schema or implementation gate. Primary target is `drawmeanelephant/boris-blood` (Blood); `drawmeanelephant/boris` (Zig) needs an independently implementable adapter.
+Status: historical design proposal, superseded by [IR-CONTRACT.md](IR-CONTRACT.md), [PUBLICATION-CONTRACT.md](PUBLICATION-CONTRACT.md), [WORKPLAN.md](WORKPLAN.md) and the frozen fixture corpus. Not normative. Primary target remains `drawmeanelephant/boris-blood` (Blood); `drawmeanelephant/boris` (Zig) needs an independently implementable adapter.
 
 ## Observed boundaries
 

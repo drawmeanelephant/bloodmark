@@ -1,6 +1,6 @@
 # Acceptance and rendering contract proposal
 
-Status: review input, not a replacement for SPEC.md. Fixture names below are proposed, not existing test results. The language and IR contracts must be finalized before production fixtures are frozen. This proposal applies to both implementations of Blood Mark and distinguishes that new profile from Boris's established output.
+Status: historical proposal, superseded by [SPEC.md](SPEC.md), [PUBLICATION-CONTRACT.md](PUBLICATION-CONTRACT.md), [RENDER-CONTRACT.md](RENDER-CONTRACT.md) and [acceptance/README.md](acceptance/README.md). Not normative. The fixture names and family inventory below were proposed at review time; current frozen fixtures and gates are in the linked contract directories and [WORKPLAN.md](WORKPLAN.md).
 
 ## Three independent referees
 

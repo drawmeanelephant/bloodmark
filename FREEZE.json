@@ -1,38 +1,38 @@
 {
   "format": "bloodmark-freeze/1",
-  "revision": "bloodmark-m0-freeze-1",
+  "revision": "bloodmark-m0-freeze-1-editorial",
   "contracts": {
     ".gitattributes": {
       "size": 547,
       "sha256": "8d8525156ed4eabf76883dad8cddc8544ac9d320fc98491c8e89615e3b4ce60c"
     },
     "ACCEPTANCE-PROPOSAL.md": {
-      "size": 10224,
-      "sha256": "aff026a7d80ed7278e53de6e2f985f677306596f69d9e17749195b170edb5405"
+      "size": 10296,
+      "sha256": "7a7c9a7e477d710093113873d4d9432b5fd8d2a3713f5b7b1f6e44db5d7072e3"
     },
     "DESIGN.md": {
-      "size": 15140,
-      "sha256": "89319d2aeee1222087c147742e69d4c61e9f44c7756af7840ef297a69e0a70d4"
+      "size": 15372,
+      "sha256": "c87101685a6261c72bcf2655999d611bf7e0befe50529d898d7bcd47a0d7092a"
     },
     "INTEGRATION-PROPOSAL.md": {
-      "size": 9770,
-      "sha256": "9b9cd8126ef547583a584978db6cdd2bc9bf10b3a28e0a99da9f14fae49c9e39"
+      "size": 9894,
+      "sha256": "742c1a34a32838bd8746a6172cd399a217717d127a8aefa8db50477b32e59cbe"
     },
     "IR-CONTRACT.md": {
       "size": 20536,
       "sha256": "9356e09dc8ab48b406092113e3060228fa4582fb29e28571e082f453f32a77d2"
     },
     "LANGUAGE-PROPOSAL.md": {
-      "size": 9313,
-      "sha256": "033143c4d5104afb203fdfaa60fbc67bac8658f49b4614bfb5155f6bd23de62a"
+      "size": 8544,
+      "sha256": "aa67cfdc11c9df11337b279a21d4e94575b3c665fa2813ced7ba0c1ca9fb670f"
     },
     "PUBLICATION-CONTRACT.md": {
       "size": 20748,
       "sha256": "b5b9e418cc4bb87b01bd31dc3507b3c0fe6ca258b36dd4d4e921db1010706801"
     },
     "README.md": {
-      "size": 5324,
-      "sha256": "af38740f2828fa35104ea5de87786b124bd9819cee8c2a75bb9168b7931d73be"
+      "size": 6771,
+      "sha256": "b4f007387d24af7b7adb2a7bfb5a178da1c9e57c47145e6f0a7afc5eaf8e26dd"
     },
     "RECIPE-CONTRACT.md": {
       "size": 17469,
@@ -43,16 +43,16 @@
       "sha256": "d5c9638661650f98efd2d1944d6144c2f34c6846df4d2e1597d113e6b43dd6d8"
     },
     "REVIEW.md": {
-      "size": 9168,
-      "sha256": "973e133796ef9006a35f0647eced813b511ab37e2bd5ed489a8f582461a809f5"
+      "size": 9367,
+      "sha256": "e6e2f3db738c92b93640d52668bd584c6954be2fc01301ff44dc85574be7a1d1"
     },
     "SPEC.md": {
       "size": 25750,
       "sha256": "fbee3330d1582bbad5942980c8a8ae548b24d846085fee35284cc86e9228f79e"
     },
     "WORKPLAN.md": {
-      "size": 8907,
-      "sha256": "d916fd557fe8a30f694e2d55f650aa67d7e8f05d463f3836e3045dadedf0a1ca"
+      "size": 9681,
+      "sha256": "b0011b57bbe172508c50f3b2dd56245a3c366a8b14afb538ae18c583ed086387"
     },
     "goldens.json": {
       "size": 17105,
@@ -89,8 +89,8 @@
   ],
   "files": {
     "acceptance/README.md": {
-      "size": 13834,
-      "sha256": "2024e665f6ec821c88671c99a9380732acee5ae7e40189dabda552c09a5d5177"
+      "size": 13833,
+      "sha256": "b5113f418133625f095a5c12d3a3b5f6b97caea004ec85cc0e8d9270c6a2766f"
     },
     "acceptance/RECOVERY-REVIEW.md": {
       "size": 11535,
@@ -1509,5 +1509,5 @@
       "sha256": "4992d3f3a7210c472eaf6c0c59efbe3fde97344172237dd311fc0184ca2b1bb1"
     }
   },
-  "corpus_sha256": "a0dfe89743b32e3b4150a7a3784e841049c870e8ebe3a45e8176c60b6a4cc7ee"
+  "corpus_sha256": "68bf161277e63c62ade548804b39adce9094071da8e994ab72b5919430ccc139"
 }
