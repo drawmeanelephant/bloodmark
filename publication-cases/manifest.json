@@ -108,8 +108,18 @@
     },
     {
       "path": "cases/route-and-asset-url/expected.json",
-      "size": 226,
-      "sha256": "9e81a731ad7a7d49926ce4b56706aab907a499c84d3f6491f57b3a74f98bd0c2"
+      "size": 280,
+      "sha256": "86c2261eae4fae4eeecb188f1db9d55ef578e0eff8ed585a885881935a9c5322"
+    },
+    {
+      "path": "cases/route-and-asset-url/expected/dependencies.json",
+      "size": 336,
+      "sha256": "1839e4430b127bffd5d9a3d5d08dc53f3d82680a26b76c436ac42adb1f8d2ec7"
+    },
+    {
+      "path": "cases/route-and-asset-url/expected/sources.json",
+      "size": 46,
+      "sha256": "dafaac836696e57e2968adbefacc9cd4871fc96d68b37ebb13b0927f0e8d01e7"
     },
     {
       "path": "cases/route-and-asset-url/img/a & 雪%20.png",

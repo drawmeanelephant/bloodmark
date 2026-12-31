@@ -1,9 +1,12 @@
 #!/usr/bin/env python3
-"""Check publication fixture inventory, hashes, spans, and diagnostic ordering."""
+"""Check publication fixture inventory, hashes, spans, artifacts, and ordering."""
 from __future__ import annotations
 import hashlib, json, re, sys
 from pathlib import Path
 ROOT = Path(__file__).resolve().parent
+sys.path.insert(0, str(ROOT.parent / "ir-contract"))
+from check_semantics import canonical_bytes, load_json
+from check_relations import validate_graph
 
 def fail(message): raise ValueError(message)
 def main():
@@ -41,10 +44,32 @@ def main():
         expected_path = case/'expected.json'
         case=expected_path.parent; expected=json.loads(expected_path.read_text(encoding='utf-8'))
         diagnostics=expected['diagnostics']
-        allowed={'exit_code','diagnostics'} | ({'page_path','page_url','asset_output','asset_url'} if case.name=='route-and-asset-url' else set())
-        if set(expected)!=allowed or not isinstance(diagnostics,list): fail(f'{case.name}: expectation schema')
+        allowed={'exit_code','diagnostics','artifacts'} | ({'page_path','page_url','asset_output','asset_url'} if case.name=='route-and-asset-url' else set())
+        if not {'exit_code','diagnostics'}<=set(expected)<=allowed or not isinstance(diagnostics,list): fail(f'{case.name}: expectation schema')
         if expected['exit_code'] not in (0,1): fail(f'{case.name}: invalid exit code')
         if bool(diagnostics)!=(expected['exit_code']==1): fail(f'{case.name}: exit code disagrees with diagnostics')
+        artifacts=expected.get('artifacts', [])
+        if expected['exit_code']==0 and 'artifacts' not in expected: fail(f'{case.name}: success lacks artifact inventory')
+        if expected['exit_code']==1 and 'artifacts' in expected: fail(f'{case.name}: failure has success artifacts')
+        if not isinstance(artifacts,list) or artifacts!=sorted(set(artifacts)) or any(not isinstance(name,str) or Path(name).name!=name or not name.endswith('.json') for name in artifacts): fail(f'{case.name}: invalid artifact inventory')
+        loaded={}
+        for name in artifacts:
+            path=case/'expected'/name
+            if not path.is_file(): fail(f'{case.name}: missing expected artifact: {name}')
+            data=path.read_bytes(); value=load_json(data,str(path))
+            if data!=canonical_bytes(value): fail(f'{case.name}: noncanonical expected artifact: {name}')
+            loaded[name]=value
+        if loaded and set(loaded)!={'dependencies.json','sources.json'}: fail(f'{case.name}: dependency and source expectations must be paired')
+        if loaded:
+            graph=loaded['dependencies.json']; registry=loaded['sources.json']
+            if graph.get('format')!='bloodmark-dependencies/1' or registry.get('format')!='bloodmark-sources/1': fail(f'{case.name}: artifact format')
+            validate_graph(graph,registry)
+            for edge in graph['edges']:
+                for span in (edge['at'],*edge['include_chain']):
+                    relative=Path(span['path'])
+                    if relative.is_absolute() or '..' in relative.parts: fail(f'{case.name}: invalid artifact span path')
+                    source=case/relative
+                    if not source.is_file() or not 0<=span['start']<=span['end']<=len(source.read_bytes()): fail(f'{case.name}: invalid artifact span')
         prior=None
         for d in diagnostics:
             if set(d)!={'code','path','start','end','message','span_text'}: fail(f'{case.name}: diagnostic shape')
@@ -62,6 +87,10 @@ def main():
             if expected.get('page_path')!='journal/first/index.html' or expected.get('page_url')!='/journal/first/': fail('route expectation')
             if expected.get('asset_output')!='_assets/img/a & 雪%20.png': fail('asset output expectation')
             if expected.get('asset_url')!='/_assets/img/a%20%26%20%E9%9B%AA%2520.png': fail('asset URL expectation')
+            if artifacts!=['dependencies.json','sources.json']: fail('route artifact inventory')
+            edge=loaded['dependencies.json']['edges'][0]
+            if edge['relation']!='uses_asset' or edge['at']!={'path':'source.bmark','start':183,'end':209}: fail('asset occurrence span')
+            if (case/'source.bmark').read_bytes()[183:209]!='"asset:img/a & 雪%20.png"'.encode('utf-8'): fail('asset occurrence bytes')
     print(f'{len(records)} fixture files pass integrity checks')
 if __name__=='__main__':
     try: main()

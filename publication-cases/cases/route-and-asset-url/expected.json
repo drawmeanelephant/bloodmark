@@ -1,6 +1,7 @@
 {
   "exit_code": 0,
   "diagnostics": [],
+  "artifacts": ["dependencies.json", "sources.json"],
   "page_path": "journal/first/index.html",
   "page_url": "/journal/first/",
   "asset_output": "_assets/img/a & 雪%20.png",
