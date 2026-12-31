@@ -12,30 +12,65 @@ The host adapter supplies frozen bytes and receives the validated body and prove
 
 ## Replacement and recovery — candidate
 
-This state machine is a proposal for independent review, not a claim that either host implements it. It covers process interruption, not power-loss durability; file and directory sync requirements remain a host-capability review. Two renames also do not promise continuous availability at the output pathname for concurrent readers.
+The [independent static review](acceptance/RECOVERY-REVIEW.md) and its approved resolutions apply to this section. This is not a claim that either host implements the state machine or that the candidate is frozen. It covers logical process interruption, not power-loss durability; file and directory sync requirements remain a host-capability review. Two renames also do not promise continuous availability at the output pathname for concurrent readers.
 
-For output directory `O` named `site`, use sibling paths `S = .site.bloodmark-stage` and `B = .site.bloodmark-backup` in the same parent and filesystem. The output must not be a filesystem root. These names are reserved by this profile and must not hold unrelated content. When present, all three paths must be real directories rather than symlinks, and all must remain outside the input root. A host-owned lock must exclude concurrent publishers for the same `O`; the lock mechanism remains part of the host-capability review.
+### Paths, locking, and preflight
 
-Before every build, run the recovery table below. If recovery fails, do not start a build. After recovery, build the complete new tree under `S` while leaving `O` untouched. Any validation, rendering, or staging-write failure before the commit point removes `S` and leaves the last good `O` byte-for-byte and path-for-path unchanged.
+For output directory `O` named `site`, use sibling paths `S = .site.bloodmark-stage` and `B = .site.bloodmark-backup` in the same parent and filesystem. The output must not be a filesystem root, and all three paths must remain outside the input root. These names are reserved by this profile.
+
+The presence-only recovery model has a closed-world precondition: while the canonical per-`O` lock is held, only that publisher may mutate `O`, `S`, or `B`, and any `B` presented for restoration must be the complete backup created by the commit sequence below. Arbitrary pre-existing or externally modified reserved content is outside this model; presence alone cannot establish its provenance.
+
+Acquire the canonical per-`O` lock before path preflight or recovery, and hold it through recovery, build, commit, and backup cleanup. The lock mechanism remains host-capability work, but this ordering is required. A contender that cannot acquire the lock must not mutate any path or start a build and returns the `lock-contention` outcome below.
+
+Before any mutation, preflight all of `O`, `S`, and `B` with an `lstat`-style operation that does not follow symlinks. Presence means that this operation finds an entry, including a dangling symlink. Every present entry must be a real directory. If any entry has another type, return `recovery-error` with operation `path-preflight`, perform zero filesystem mutations, and do not start a build. Only after every path passes may recovery apply the presence table below.
+
+Recursive stage and backup cleanup must also use no-follow traversal. Before removing a tree, inspect every entry without following links. A symlink or non-regular entry makes that cleanup fail without mutating the tree; never traverse the link or delete unrelated content. During a build this is a `host-error`; during recovery it is a `recovery-error`. The operation is `stage-cleanup` or `backup-cleanup` as applicable.
+
+### Build, commit, and cleanup
+
+After locking and preflight, run the recovery table below. A recovery-only invocation stops after the table and its snapshot barrier; a normal invocation then builds the complete new tree under `S` while leaving `O` untouched. Validation failure is a content failure. Rendering and staging-write failures are host errors with operations `render` and `stage-write`. Any of these failures before the commit point attempts to remove `S` and leave the last good `O` byte-for-byte and path-for-path unchanged.
 
 Commit in this order:
 
-1. If `O` exists, rename it to `B`. If this fails, remove `S` and leave `O` unchanged.
-2. Rename `S` to `O`. This is the commit point. If it fails and no backup exists, remove `S`. If a backup exists, attempt to rename `B` back to `O`, then remove `S` after successful restoration. If restoration fails, leave `B` and `S` in place for the next recovery and report a host invocation error.
-3. Remove `B`. Interruption during recursive cleanup can leave a partial backup, but cannot alter the complete new `O`.
+1. If `O` exists, rename it to `B` using operation `backup-rename`. If this fails, attempt to remove `S`. Successful cleanup leaves `O` unchanged and returns `host-error` for `backup-rename`.
+2. Rename `S` to `O` using operation `install-rename`. This is the commit point. If it fails and no backup exists, attempt to remove `S`. If a backup exists, attempt to rename `B` back to `O` using operation `rollback-rename`, then remove `S` after successful restoration. If restoration fails, stop, return `host-error` for `rollback-rename`, and leave `B` and `S` in place for the next recovery.
+3. Remove `B` using operation `backup-cleanup`. Interruption during recursive cleanup can leave a partial backup, but cannot alter the complete new `O`.
 
-Before the commit point, a host failure produces no new publication tree. After it, the complete new tree is retained; backup-cleanup errors are host invocation errors, not validation failures, and must not trigger a rollback to the old tree. Legacy publication profiles do not use this state machine.
+After any failed build operation other than content validation, return `host-error` for the failed operation after performing its mandated cleanup or rollback. This includes `install-rename`; if `rollback-rename` itself fails, return `host-error` for `rollback-rename` immediately. A cleanup failure supersedes that outcome as specified below. A successful recovery-only invocation returns `success` with exit 0, empty stdout and stderr, and no build.
 
-Startup recovery uses only the presence of `O`, `S`, and `B`:
+If mandated cleanup fails, stop immediately, leave the remaining evidence in place, and prevent another build until successful recovery. The cleanup error supersedes the pending content or host outcome and is the only error record emitted for that invocation. Thus a stage-cleanup failure uses operation `stage-cleanup`, and a post-commit backup-cleanup failure uses operation `backup-cleanup`; neither may be misreported as success or content failure.
+
+Before the commit point, a host failure produces no new publication tree at `O`. After it, the complete new tree is retained, and backup-cleanup errors must not trigger a rollback to the old tree. Legacy publication profiles do not use this state machine.
+
+### Startup recovery
+
+After locking and successful path preflight, recovery uses only the presence of `O`, `S`, and `B`:
 
 | State at startup | Required recovery |
 |---|---|
 | `B` absent, with any `O` or `S` state | Remove `S` if present and preserve `O`. This discards an uncommitted stage, including during a first publication with no prior `O`. |
-| `B` present and `O` absent | Rename `B` to `O`, then remove `S` if present. This restores the last good tree after interruption before the commit point. |
+| `B` present and `O` absent | Rename `B` to `O` using operation `restore-backup`, then remove `S` if present. This restores the last good tree after interruption before the commit point. |
 | `B` and `O` present, `S` absent | Remove `B` and preserve `O`. The atomic install already committed the complete new tree. |
-| `B`, `O`, and `S` all present | Fail closed for manual inspection. This state is unreachable through the defined commit sequence and must not be cleaned up speculatively. |
+| `B`, `O`, and `S` all present | Return `recovery-error` with operation `unexpected-state`, with zero mutations and no build. This state is unreachable through the defined commit sequence and must not be cleaned up speculatively. |
 
-A failed recovery leaves the evidence needed for a later retry and prevents a new build. Recovery must not follow symlinks or delete unrelated paths.
+Stop at the first failed recovery action. A failed recovery leaves the evidence needed for a later retry, returns `recovery-error` for that action, and prevents a new build. Recovery must not follow symlinks or delete unrelated paths.
+
+### Outcomes and streams
+
+Every invocation keeps stdout empty. Content diagnostics and host records use compact UTF-8 JSON with one final LF and string escaping as in the IR contract. Scenario expectations pin the exact bytes.
+
+| Logical outcome | Process exit | stderr |
+|---|---:|---|
+| `success` | 0 | Empty, or the exact warning diagnostic array permitted below. |
+| `content-failure` | 1 | The exact content diagnostic array, without warnings. |
+| `host-error` | 2 | One host record with `kind` set to `host-error`. |
+| `recovery-error` | 2 | One host record with `kind` set to `recovery-error`. |
+| `lock-contention` | 2 | One host record with `kind` set to `lock-contention`, operation `lock-acquire`, and message `publication is already locked`. |
+| `interrupted` | Normalized by the recovery runner; capture the raw status | Capture the partial bytes and pin them in the deterministic fault scenario. A timeout is not interruption injection. |
+
+A host record is one JSON object with fields in order `kind`, `operation`, `message`. For `host-error`, the message is exactly `host operation failed: OPERATION`. For `recovery-error`, it is exactly `recovery operation failed: OPERATION`. `OPERATION` is the scenario-pinned logical operation ID, such as `path-preflight`, `render`, `stage-write`, `backup-rename`, `install-rename`, `rollback-rename`, `restore-backup`, `stage-cleanup`, `backup-cleanup`, or `unexpected-state`. Records contain no local paths or operating-system error strings.
+
+Expected injected host, recovery, and lock outcomes pass when their normalized status, raw status where portable, streams, complete trees, and operation trace match the scenario. Only an unexpected host error is a harness failure. The versioned multi-invocation scenario protocol is defined in [the acceptance guide](acceptance/README.md#recovery-scenario-protocol--candidate).
 
 ## Routes
 
@@ -58,4 +93,4 @@ Process phases in the following order. Finish the current phase across files, st
 
 Use the original value span including quotes for a structured literal. Point to the later name for duplicate or unknown fields, the enclosing record for missing fields, the opening and closing array delimiters inclusive for an invalid array length, and the triggering directive for an include failure. For Markdown ranges apply the decoded source map. Duplicate source IDs produce ECITATION at the later ID literal in snapshot and source order with message `duplicate source ID`. Missing H1 points to the body array. A mismatched structured H1 points to its text value with the exact message `first heading text must equal the document title`. Include chains remain in provenance and do not change the diagnostic path.
 
-For the conformance adapter use exit 0 on success and 1 on content failure. Serialize diagnostics as a compact UTF-8 JSON array with one final LF, object fields in order `code,path,start,end,message`, escaping strings as in the IR contract. Sort by path bytes, numeric start, code bytes, message bytes, then numeric end. Use root-relative paths. The fixture adapter captures this stream from stderr and keeps stdout empty. Host invocation errors are harness failures. The starter fixture fixes one semantic message. Remaining exact message strings, CLI bindings, and host integration of the candidate shell and CSS still require review and tests. The candidate replacement/recovery state machine above also requires independent review and interruption tests before it can be frozen.
+For the conformance adapter use exit 0 on success, 1 on content failure, and 2 for the host, recovery, and lock outcomes defined above. Serialize content diagnostics as a compact UTF-8 JSON array with one final LF, object fields in order `code,path,start,end,message`, escaping strings as in the IR contract. Sort by path bytes, numeric start, code bytes, message bytes, then numeric end. Use root-relative paths. The fixture adapter captures this stream from stderr and keeps stdout empty. The starter fixture fixes one semantic message. Remaining exact content-message strings, CLI bindings, and host integration of the candidate shell and CSS still require review and tests. The replacement/recovery state machine has an independent static review, but still requires reviewed interruption scenarios and host-capability tests before it can be frozen.
