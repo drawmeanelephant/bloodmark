@@ -72,13 +72,13 @@
     },
     {
       "path": "recovery/FAILURE.md",
-      "size": 7266,
-      "sha256": "c5bfda541ec2b76be3feba3e3f40d96bee9886a2a89f9add228e990300c24851"
+      "size": 7101,
+      "sha256": "ebcf43f34674f3b7d1c755a5f9360da9bd0cd8349805926a65a7d63b299e02db"
     },
     {
       "path": "recovery/README.md",
-      "size": 11192,
-      "sha256": "0c49ae6e3ce596f33cc34937e0b11926cb6c16ceea0e2fb48f5731f152566fef"
+      "size": 11196,
+      "sha256": "419d323b913498ff232450c4a0296e98fa5d19f24625aa3699a18bb85b21e97e"
     },
     {
       "path": "recovery/REVIEW.md",

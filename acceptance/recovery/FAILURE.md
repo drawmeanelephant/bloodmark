@@ -1,13 +1,13 @@
 # Pre-commit failure fixtures
 
-Status: non-active candidate fixture overlay with [independent review approval](FAILURE-REVIEW.md) on 2026-12-31. This pack covers validation, rendering, and staging-write failures before the commit point, plus first publication with an observable partial stage. It includes one stage-cleanup precedence case needed to preserve that partial evidence. Commit/rollback failures, broader cleanup variants, interruption, invalid path types, and concurrency remain outside this pack. It is not compiler-conformance evidence and does not freeze the recovery contract.
+Status: active candidate fixture pack with [independent review approval](FAILURE-REVIEW.md) on 2026-12-31 and implemented runner/comparator support. This pack covers validation, rendering, and staging-write failures before the commit point, plus first publication with an observable partial stage. It includes one stage-cleanup precedence case needed to preserve that partial evidence. Commit/rollback failures, broader cleanup variants, interruption, invalid path types, and concurrency remain outside this pack. It is not compiler-conformance evidence and does not freeze the recovery contract.
 
 ## Files and verification
 
 - `failure-scenarios.json` contains four hand-authored expectations using `bloodmark-recovery-scenarios/1` and the extended `schema.json`.
 - `../recovery_failure_verify.py` independently derives initial states, reviewed content, final trees, streams, outcomes, and traces. Mutation tests reject changed trees, content, traces, outcomes, fault points, adapter arguments, noncanonical encodings, and manifest changes.
 - `schema.json` adds optional scenario-level `initial_content` and `initial_artifacts` typed trees. Existing startup and clean-build manifests omit them and retain their reviewed bytes. This failure pack requires both fields.
-- `failure-scenarios.json` is a **non-active candidate overlay**. Its bytes and the schema are hash-verified, but the active runner and comparator do not load it as scenario input. The following activation slice must load it separately through `../recovery_scenarios.py` and materialize `initial_content` and `initial_artifacts` before adapter invocation. Until then, these four cases provide no executed acceptance coverage.
+- `failure-scenarios.json` is active. The runner and comparator load it separately through `../recovery_scenarios.py` and materialize `initial_content` and `initial_artifacts` before adapter invocation.
 
 After the repository setup, run from the repository root:
 
@@ -15,7 +15,7 @@ After the repository setup, run from the repository root:
 /tmp/bloodmark-checks/bin/python acceptance/recovery_failure_verify.py
 ```
 
-The combined `verify.py` suite runs this verifier while the active runner remains at the existing ten startup and clean-build scenarios.
+The combined `verify.py` suite runs this verifier and the active runner/comparator include all fourteen startup, clean-build, and pre-commit failure scenarios.
 
 ## Reviewed content and sentinel trees
 
