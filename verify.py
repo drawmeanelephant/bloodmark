@@ -19,6 +19,7 @@ for command in [
     ("-m", "unittest", "discover", "-s", "ir-contract"),
     ("acceptance/recovery_verify.py",),
     ("acceptance/recovery_build_verify.py",),
+    ("acceptance/recovery_failure_verify.py",),
     ("acceptance/recovery_scenarios.py",),
     ("acceptance/compare.py", "--self-test"),
     ("acceptance/run.py", "--self-test"),

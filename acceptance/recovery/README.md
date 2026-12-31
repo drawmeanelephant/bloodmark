@@ -4,13 +4,17 @@ Status: candidate fixture pack with independent review approval on 2026-12-31. T
 
 A separate [clean publication fixture pack](BUILD.md) with [independent approval](BUILD-REVIEW.md) covers clean first publication and clean replacement. Its reviewed build manifest is active: the existing runner and comparator load it separately and execute and compare both scenarios. The execution evidence uses fake adapters, not a real host compiler or renderer.
 
+A [pre-commit failure fixture pack](FAILURE.md) with [independent approval](FAILURE-REVIEW.md) is a separate **non-active candidate overlay**. It is hash-verified but is not loaded as scenario input until a following activation slice loads it and materializes its initial content and artifact trees.
+
 ## Files and verification
 
-- `schema.json` is the Draft 2020-12 structural schema for `bloodmark-recovery-scenarios/1`.
+- `schema.json` is the Draft 2020-12 structural schema for `bloodmark-recovery-scenarios/1`, including optional scenario-level `initial_content` and `initial_artifacts` trees for later packs.
 - `scenarios.json` contains the eight hand-authored startup expectations.
 - `build-scenarios.json` contains the separate clean-build candidate expectations documented in [BUILD.md](BUILD.md).
+- `failure-scenarios.json` contains the non-active pre-commit failure candidate expectations documented in [FAILURE.md](FAILURE.md).
 - `../recovery_verify.py` checks canonical bytes, schema structure, typed trees, and expectations derived independently from the startup table. Its mutation tests reject changed trees, traces, outcomes, provenance, and noncanonical encodings.
 - `../recovery_build_verify.py` independently checks the clean-build manifest.
+- `../recovery_failure_verify.py` independently checks the failure overlay without activating it.
 - `../recovery_scenarios.py` loads both active manifests, rejects cross-pack duplicate IDs, and supplies the complete ten-scenario inventory to the runner and comparator.
 
 After the setup in [the repository verification guide](../../README.md#verify-the-contracts), run from the repository root:
