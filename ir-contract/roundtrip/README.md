@@ -10,4 +10,4 @@ Run after installing `ir-contract/requirements.txt`:
 python3 ir-contract/roundtrip/check.py
 ```
 
-This is a proposed fixture under the candidate contracts, not evidence of compiler conformance or independent review.
+The source-to-artifact expectations have an [independent contract review](REVIEW.md), which records the corrected root and `format` spans and the review's remaining limits. This remains candidate contract evidence, not compiler conformance evidence.

@@ -96,3 +96,7 @@ python3 -B upstream/tools/run.py --commonmark-command .build/markmd \
 On 2026-12-26 the pinned host at `cc1cc62` with Blood 0.0.21 passed 652/652 CommonMark examples and 23/23 selected GFM examples. The probe uses the existing md package's full GFM preset. Individual extension switches are unavailable, so these results establish no guarantees about extension isolation.
 
 This diagnostic command passes raw HTML through for byte comparison. Do not use its output as trusted publication HTML. It exercises the library directly. The [inline contract](../inline-contract/README.md) checks the separate path from authored records through the page compiler.
+
+## Differential host comparison
+
+[compare_hosts.py](compare_hosts.py) runs two adapters sequentially on frozen identical inputs at identical absolute paths, compares complete result trees, and records repository, revision, dirty-state, and toolchain provenance. See [the comparison protocol](COMPARISON.md) for commands and metadata. This complements reviewed goldens and legacy parity; it does not establish conformance. No paired Zig/Blood Mark result is recorded here because a Zig Blood Mark adapter is not currently present.
