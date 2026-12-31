@@ -62,8 +62,8 @@
     },
     {
       "path": "recovery/BUILD.md",
-      "size": 5263,
-      "sha256": "e9cb6f83df9f87992cc890877bcb992fcccef86ebd65fe1c8424a31f678b1a0e"
+      "size": 5379,
+      "sha256": "43a8af42dd3666e3ae220dea710e7eaa52ea640908413c578ec0cb1bc44644da"
     },
     {
       "path": "recovery/FAILURE-REVIEW.md",
@@ -72,13 +72,13 @@
     },
     {
       "path": "recovery/FAILURE.md",
-      "size": 7101,
-      "sha256": "ebcf43f34674f3b7d1c755a5f9360da9bd0cd8349805926a65a7d63b299e02db"
+      "size": 7058,
+      "sha256": "5a74de30fc80ee96d11674431cae2ff1aebe715055989d84b8a095a17d4586fb"
     },
     {
       "path": "recovery/README.md",
-      "size": 11196,
-      "sha256": "419d323b913498ff232450c4a0296e98fa5d19f24625aa3699a18bb85b21e97e"
+      "size": 11265,
+      "sha256": "28a3bed59837bd87e7013637096493e98ef7788fe594c93df0d0e0941fba8fcd"
     },
     {
       "path": "recovery/REVIEW.md",

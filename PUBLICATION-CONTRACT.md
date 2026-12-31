@@ -1,6 +1,6 @@
 # Blood Mark publication profile v1
 
-Candidate decisions for both hosts. The logical profile identifier is `publication-v1`. Neither host currently promises a CLI flag for it, but a host binding that selects this profile MUST select `publication-v1` explicitly and MUST NOT alter legacy discovery, graph exports or output defaults. The conformance adapter protocol under [Publication diagnostics](#publication-diagnostics) is the normative host invocation surface for the publication fixtures. This contract leaves existing Boris discovery, graph exports and output behavior unchanged.
+Contract baseline for both hosts. The logical profile identifier is `publication-v1`. A host binding that selects this profile MUST select `publication-v1` explicitly and MUST NOT alter legacy discovery, graph exports or output defaults. The conformance adapter protocol under [Publication diagnostics](#publication-diagnostics) is the normative host invocation surface for the publication fixtures. This contract leaves existing Boris discovery, graph exports and output behavior unchanged.
 
 ## Snapshot and ownership
 
@@ -8,11 +8,11 @@ Select this profile explicitly. Walk the input root once, in ascending unsigned 
 
 Each lowercase `.bmark` under the top-level `includes/` directory must declare a Fragment. All other lowercase `.bmark` files must declare a Document. Reject any lowercase `.md`, `.mdx`, `.textile` or `.cook` source in this profile with EPATH. Other files are inert unless referenced as assets. This keeps the existing whole-tree selectors independent. Parse and schema-check even unused fragments and check their direct needs and include paths. Check heading order, note scope and fragment targets only in expanded pages. Unreachable fragments contribute no graph nodes or edges.
 
-The host adapter supplies frozen bytes and receives the validated body and provenance per page, one dependency graph and source registry per site, and ordered diagnostics. It renders from resolved IR and stages the complete tree for the candidate replacement/recovery state machine below. No fallback to a different profile on rejection. Inspection artifacts do not enter the public tree.
+The host adapter supplies frozen bytes and receives the validated body and provenance per page, one dependency graph and source registry per site, and ordered diagnostics. It renders from resolved IR and stages the complete tree for the replacement/recovery state machine below. No fallback to a different profile on rejection. Inspection artifacts do not enter the public tree.
 
-## Replacement and recovery — candidate
+## Replacement and recovery
 
-The [independent static review](acceptance/RECOVERY-REVIEW.md) and its approved resolutions apply to this section. This is not a claim that either host implements the state machine or that the candidate is frozen. It covers logical process interruption, not power-loss durability; file and directory sync requirements remain a host-capability review. Two renames also do not promise continuous availability at the output pathname for concurrent readers.
+The [independent static review](acceptance/RECOVERY-REVIEW.md) and its approved resolutions apply to this section. This is not a claim that either host implements the state machine. It covers logical process interruption, not power-loss durability; file and directory sync requirements remain a host-capability review. Two renames also do not promise continuous availability at the output pathname for concurrent readers.
 
 ### Paths, locking, and preflight
 
@@ -70,7 +70,7 @@ Every invocation keeps stdout empty. Content diagnostics and host records use co
 
 A host record is one JSON object with fields in order `kind`, `operation`, `message`. For `host-error`, the message is exactly `host operation failed: OPERATION`. For `recovery-error`, it is exactly `recovery operation failed: OPERATION`. `OPERATION` is the scenario-pinned logical operation ID, such as `path-preflight`, `render`, `stage-write`, `backup-rename`, `install-rename`, `rollback-rename`, `restore-backup`, `stage-cleanup`, `backup-cleanup`, or `unexpected-state`. Records contain no local paths or operating-system error strings.
 
-Expected injected host, recovery, and lock outcomes pass when their normalized status, raw status where portable, streams, complete trees, and operation trace match the scenario. Only an unexpected host error is a harness failure. The versioned multi-invocation scenario protocol is defined in [the acceptance guide](acceptance/README.md#recovery-scenario-protocol--candidate).
+Expected injected host, recovery, and lock outcomes pass when their normalized status, raw status where portable, streams, complete trees, and operation trace match the scenario. Only an unexpected host error is a harness failure. The versioned multi-invocation scenario protocol is defined in [the acceptance guide](acceptance/README.md#recovery-scenario-protocol).
 
 ## Routes
 
@@ -137,4 +137,4 @@ Every content message pinned by a fixture in `publication-cases/cases/` is norma
 
 The nonempty component message forms pinned so far are `Callout title must be nonempty`, `Callout text must be nonempty`, `Figure caption must be nonempty`, `Comparison caption must be nonempty`, `Slider label must be nonempty`, `Quiz question must be nonempty`, `Slide caption must be nonempty` and `Choice text must be nonempty`.
 
-CLI bindings and host integration of the candidate shell and CSS still require review and tests. These fixtures are contract expectations, not implementation conformance evidence. The replacement/recovery state machine has an independent static review, but still requires reviewed interruption scenarios and host-capability tests before it can be frozen.
+Host CLI bindings and host integration of the shell and CSS remain implementation gates for issue #3. The replacement/recovery state machine has an independent static review and active startup, clean-build and pre-commit failure scenario packs; commit/rollback, interruption, invalid-type, concurrency and host-capability tests remain open gates for issue #3. These fixtures are contract expectations, not implementation conformance evidence.

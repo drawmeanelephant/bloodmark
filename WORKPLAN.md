@@ -39,7 +39,7 @@ Run [the combined checks](README.md#verify-the-contracts) using `verify.py`. The
 
 - **Syntax and Markdown.** 34 parser cases have an [independent audit](parser-contract/review.md). The pinned corpus includes all 652 CommonMark and 23 selected GFM examples. The runners reject nonzero exits including both upstream-disabled task cases.
 - **Portable IR.** [Schema and semantic checks](ir-contract/README.md) cover canonical bytes, pointer coverage, graph endpoints, source registry, repeated include and endnote ordering. [Roundtrip inputs](ir-contract/roundtrip/README.md) exercise CRLF, a multibyte scalar, an escaped newline and merged Text origins across an include. The [Pony case](ir-contract/pony/body.html) fixes footer order after endnotes.
-- **Publication.** Two complete starter adapter cases check success and title mismatch. Ten [validation snapshots](publication-cases/README.md) cover additional routing, dependency and component decisions. The headless Chrome test loads the full component fixture with the proposed CSS and CSP.
+- **Publication.** Two complete starter adapter cases check success and title mismatch. Forty [validation snapshots](publication-cases/README.md) cover routing, dependency, heading-ID, URL/HTML-policy, source/citation and component decisions. The headless Chrome test loads the full component fixture with the checked-in CSS and CSP.
 - **Recipes.** The four [recipe examples](recipe-contract/README.md) passed against an isolated export of the separate Cooklang revision. The legacy oracle uses a different pin.
 
 ## Remaining release gates

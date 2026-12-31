@@ -1,6 +1,6 @@
 # Recovery startup fixtures
 
-Status: candidate fixture pack with independent review approval on 2026-12-31. This pack covers only the eight defensive startup-presence states in recovery-only mode. It does not cover content failures, commit faults, interruption, invalid path types, or concurrent publishers. It is not compiler conformance evidence and does not freeze the recovery contract.
+Status: active contract fixture pack with independent review approval on 2026-12-31. This pack covers only the eight defensive startup-presence states in recovery-only mode. Content failures, clean builds, and pre-commit failures are covered by the separate packs linked below; commit/rollback faults, interruption, invalid path types, and concurrent publishers remain outside the active packs. It is not compiler conformance evidence.
 
 A separate [clean publication fixture pack](BUILD.md) with [independent approval](BUILD-REVIEW.md) covers clean first publication and clean replacement. Its reviewed build manifest is active: the existing runner and comparator load it separately and execute and compare both scenarios. The execution evidence uses fake adapters, not a real host compiler or renderer.
 
@@ -10,7 +10,7 @@ A [pre-commit failure fixture pack](FAILURE.md) with [independent approval](FAIL
 
 - `schema.json` is the Draft 2020-12 structural schema for `bloodmark-recovery-scenarios/1`, including optional scenario-level `initial_content` and `initial_artifacts` trees for later packs.
 - `scenarios.json` contains the eight hand-authored startup expectations.
-- `build-scenarios.json` contains the separate clean-build candidate expectations documented in [BUILD.md](BUILD.md).
+- `build-scenarios.json` contains the separate clean-build expectations documented in [BUILD.md](BUILD.md).
 - `failure-scenarios.json` contains the active pre-commit failure expectations documented in [FAILURE.md](FAILURE.md).
 - `../recovery_verify.py` checks canonical bytes, schema structure, typed trees, and expectations derived independently from the startup table. Its mutation tests reject changed trees, traces, outcomes, provenance, and noncanonical encodings.
 - `../recovery_build_verify.py` independently checks the clean-build manifest.
@@ -38,7 +38,7 @@ The actual path must be fresh and must not overlap fixture data. Fixtures are ve
 
 Actual output is stored at `SCENARIO/steps/STEP-INVOCATION/invocation.json`, using `00-recover` for startup steps and `00-build` for clean-build steps. Each canonical record contains `artifacts`, `content`, `invocation_id`, `logical_outcome`, `raw_exit_code`, `scenario_id`, `stderr_hex`, `stdout_hex`, `trace_hex`, and `trees`. The runner derives the logical outcome from the raw exit status and stderr rather than copying the expectation. `trace_hex` is the exact trace-file byte stream; the comparator independently derives the expected bytes from the canonical `trace` array. Complete actual inventories and every record field are compared, including content, artifacts, and all `O`/`S`/`B` trees.
 
-`acceptance/run.py --self-test` and `acceptance/compare.py --self-test` exercise both CLIs with an independent fake recovery/build adapter and all ten active scenarios. Mutations cover trees, streams, traces, outcomes, build events, symlinks, missing traces, timeouts, extra or missing paths, noncanonical records, and invalid fixtures in either manifest. The runner tests require tree, stream, trace, status, artifact, and symlink mutations to be detected in each clean-build scenario. These are harness tests only: the fake lock, recovery, build, and render operations are not real host lock, signal, compiler, renderer, or conformance evidence.
+`acceptance/run.py --self-test` and `acceptance/compare.py --self-test` exercise both CLIs with an independent fake recovery/build adapter and all fourteen active scenarios. Mutations cover trees, streams, traces, outcomes, build events, symlinks, missing traces, timeouts, extra or missing paths, noncanonical records, and invalid fixtures in either manifest. The runner tests require tree, stream, trace, status, artifact, and symlink mutations to be detected in each clean-build scenario. These are harness tests only: the fake lock, recovery, build, and render operations are not real host lock, signal, compiler, renderer, or conformance evidence.
 
 ## Canonical encoding and traces
 

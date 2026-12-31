@@ -1,6 +1,6 @@
 # Pre-commit failure fixtures
 
-Status: active candidate fixture pack with [independent review approval](FAILURE-REVIEW.md) on 2026-12-31 and implemented runner/comparator support. This pack covers validation, rendering, and staging-write failures before the commit point, plus first publication with an observable partial stage. It includes one stage-cleanup precedence case needed to preserve that partial evidence. Commit/rollback failures, broader cleanup variants, interruption, invalid path types, and concurrency remain outside this pack. It is not compiler-conformance evidence and does not freeze the recovery contract.
+Status: active contract fixture pack with [independent review approval](FAILURE-REVIEW.md) on 2026-12-31 and implemented runner/comparator support. This pack covers validation, rendering, and staging-write failures before the commit point, plus first publication with an observable partial stage. It includes one stage-cleanup precedence case needed to preserve that partial evidence. Commit/rollback failures, broader cleanup variants, interruption, invalid path types, and concurrency remain outside this pack. It is not compiler-conformance evidence.
 
 ## Files and verification
 
