@@ -14,6 +14,12 @@ import tempfile
 
 ROOT = Path(__file__).resolve().parent.parent
 FIXTURES = Path(__file__).with_name("fixtures.json")
+IR = ROOT / "ir-contract"
+sys.path.insert(0, str(IR))
+from check_semantics import canonical_bytes, verify_bytes
+from check_relations import validate_endnotes, validate_graph
+
+ARTIFACT_NAMES = ("body.json", "provenance.json", "dependencies.json", "sources.json", "html.html")
 DIAGNOSTIC_FIELDS = {
     "code", "message", "markdown_start", "markdown_end", "markdown_span_text",
     "start", "end", "span_text",
@@ -160,6 +166,66 @@ def expected_stderr(item: dict) -> bytes:
     return json.dumps([record], ensure_ascii=False, separators=(",", ":")).encode("utf-8") + b"\n"
 
 
+def expected_body(item: dict) -> dict:
+    return {
+        "format": "bloodmark-body/1",
+        "page": "inline-contract",
+        "blocks": [
+            {
+                "kind": "heading",
+                "level": 1,
+                "id": "inline-contract",
+                "children": [{"kind": "text", "text": "Inline Contract"}],
+            },
+            {"kind": "paragraph", "children": item["inline"]},
+        ],
+        "endnotes": [],
+    }
+
+
+def expected_dependencies() -> dict:
+    return {
+        "format": "bloodmark-dependencies/1",
+        "nodes": [{"kind": "page", "id": "inline-contract"}],
+        "edges": [],
+    }
+
+
+def expected_sources() -> dict:
+    return {"format": "bloodmark-sources/1", "sources": []}
+
+
+def validate_candidate_artifacts(output: Path, item: dict) -> None:
+    actual_names = {path.name for path in output.iterdir()}
+    if actual_names != set(ARTIFACT_NAMES):
+        raise ValueError(
+            f"candidate artifact inventory mismatch: {item['name']}: "
+            f"expected {sorted(ARTIFACT_NAMES)}, got {sorted(actual_names)}"
+        )
+    data = {name: (output / name).read_bytes() for name in ARTIFACT_NAMES}
+    body = json.loads(data["body.json"])
+    if canonical_bytes(body) != canonical_bytes(expected_body(item)):
+        raise ValueError(f"candidate IR mismatch: {item['name']}")
+    verify_bytes(data["body.json"], data["provenance.json"])
+    validate_endnotes(body)
+
+    dependencies = json.loads(data["dependencies.json"])
+    sources = json.loads(data["sources.json"])
+    for name, value in (("dependencies.json", dependencies), ("sources.json", sources)):
+        if canonical_bytes(value) != data[name]:
+            raise ValueError(f"candidate {name} is not canonically serialized: {item['name']}")
+    if canonical_bytes(dependencies) != canonical_bytes(expected_dependencies()):
+        raise ValueError(f"candidate dependency graph mismatch: {item['name']}")
+    if canonical_bytes(sources) != canonical_bytes(expected_sources()):
+        raise ValueError(f"candidate source registry mismatch: {item['name']}")
+    validate_graph(dependencies, sources)
+
+    heading = '<h1 id="inline-contract">Inline Contract</h1>\n'
+    expected_html = (heading + f"<p>{item['html']}</p>\n").encode()
+    if data["html.html"] != expected_html:
+        raise ValueError(f"candidate HTML mismatch: {item['name']}")
+
+
 def run_candidate(binary: Path, fixtures: list[dict]) -> None:
     accepts, rejects = validate_fixtures(fixtures)
     adapter = ROOT / "host-checks" / "structured_adapter.py"
@@ -191,13 +257,7 @@ def run_candidate(binary: Path, fixtures: list[dict]) -> None:
                 continue
             if proc.returncode or proc.stderr:
                 raise ValueError(f"candidate failed for {item['name']}: {proc.stderr.decode(errors='replace')}")
-            body = json.loads((output / "body.json").read_bytes())
-            expected = {"kind": "paragraph", "children": item["inline"]}
-            if body["blocks"][1:] != [expected]:
-                raise ValueError(f"candidate IR mismatch: {item['name']}")
-            heading = '<h1 id="inline-contract">Inline Contract</h1>\n'
-            if (output / "html.html").read_bytes() != (heading + f"<p>{item['html']}</p>\n").encode():
-                raise ValueError(f"candidate HTML mismatch: {item['name']}")
+            validate_candidate_artifacts(output, item)
 
 
 def main() -> int:
