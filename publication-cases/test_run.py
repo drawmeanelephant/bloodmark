@@ -51,6 +51,8 @@ if expected["exit_code"] == 1:
   pub.mkdir(); (pub / "new.html").write_bytes(b"new")
  if a.mode == "failure-artifact" and case.name == "include-cycle":
   (out / "unexpected.json").write_bytes(b"{{}}\\n")
+ if a.mode == "missing-artifact-directory" and case.name == "include-cycle":
+  shutil.rmtree(out)
  if a.mode == "empty-directory" and case.name == "include-cycle":
   pub.mkdir(); (pub / "empty").mkdir()
  error = module.diagnostic_stderr(expected)
@@ -96,6 +98,7 @@ sys.exit(0)
             "artifact": "bytes differ in dependencies.json",
             "publication": "failure created a publication tree",
             "failure-artifact": "failure emitted artifact paths",
+            "missing-artifact-directory": "failure missing artifact directory",
             "route": "publication URL report differs",
             "page-directory": "publication path is not a file",
             "empty-directory": "publication inventory differs",
