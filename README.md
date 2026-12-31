@@ -2,7 +2,9 @@
 
 # Blood Mark
 
-Blood Mark describes publication pages using a closed, data-only subset of Blood syntax. This repository contains the [candidate specification](SPEC.md), [workplan](WORKPLAN.md) and shared test data for the Blood and Zig Boris implementations. Neither compiler is included here.
+> **Bloodmark** is a publishing engine. Just as the Markdown engine turns Markdown into HTML, Bloodmark turns Blood-syntax data records (`.bmark`: typed documents, fragments, includes, components) into processed output — HTML pages plus structured targets (body/provenance/dependency/source artifacts). It powers sites on its own; Markdown is a peer front door, not a prerequisite or a conversion step.
+
+Blood Mark is the shared language and publication contract for that engine: `.bmark` files use a closed, data-only subset of Blood syntax. This repository contains the [specification](SPEC.md), [workplan](WORKPLAN.md), linked contracts and shared test data for the Blood and Zig Boris implementations. Neither compiler is included here. The contract text and fixture pins are finalized by the Milestone 0 freeze; the frozen revision identifier is recorded by that freeze.
 
 ## Verify the contracts
 
@@ -17,9 +19,9 @@ NODE_PATH=/tmp/bloodmark-checks/node_modules /tmp/bloodmark-checks/bin/python ve
 
 The checks cover [parser fixture integrity](parser-contract/README.md), [pinned upstream data](upstream/README.md), [IR structure](ir-contract/README.md), canonical bytes and provenance, [acceptance comparator mutations](acceptance/README.md) and [keyboard interactions](RENDER-CONTRACT.md). They run offline after setup. A passing run establishes fixture and harness consistency. Compiler conformance requires independent builds against reviewed expectations.
 
-## Running a candidate
+## Running an implementation
 
-The [syntax protocol](parser-contract/PROTOCOL.md), [Markdown runner](upstream/README.md#running-an-implementation) and [publication adapter](acceptance/README.md#adapter-protocol) each take an external executable. They compare different outputs. Passing a syntax case does not establish publication validity. The [publication validation snapshots](publication-cases/README.md) pin additional proposed diagnostic spans separately.
+The [syntax protocol](parser-contract/PROTOCOL.md), [Markdown runner](upstream/README.md#running-an-implementation) and [publication adapter](acceptance/README.md#adapter-protocol) each take an external executable. They compare different outputs. Passing a syntax case does not establish publication validity. The [publication validation snapshots](publication-cases/README.md) pin additional diagnostic spans separately.
 
 The combined checks verify [the IR and rendering baseline](goldens.json) before running the tests. Treat changes to expected files and their hashes as contract changes requiring independent review. Preserve exact line endings when editing fixtures, especially the CRLF [roundtrip page](ir-contract/roundtrip/inputs/pages/roundtrip.bmark).
 
@@ -28,6 +30,8 @@ The [recipe oracle](recipe-contract/README.md#pinned-seam-check) runs separately
 ## Host checks
 
 The [isolated Blood gate](host-checks/README.md) runs the host test suite and build. Its [legacy comparison](host-checks/README.md#legacy-comparison) builds both hosts and invokes their pinned differential runner. These commands need local source repositories and toolchains. They are separate from the offline check because building can fetch locked dependencies.
+
+The Milestone 0 legacy gates run separately: `python3 oracle/run.py` exports the pinned Zig oracle and exercises self-identity and the real-compiler stdout mutation gate, `python3 host-checks/check_mutations.py` exercises comparator mutations, and `python3 host-checks/parity.py` runs the pinned legacy comparison. See [the oracle notes](oracle/README.md) and [host checks](host-checks/README.md).
 
 ## Native Blood implementation
 

@@ -1,16 +1,20 @@
 # Blood Mark: path to implementation
 
-Status: working decisions and sequencing; proposals are not yet an approved implementation contract. `SPEC.md` contains known contradictions and MUST NOT be handed to Luna as a complete specification. The independent review remains the authoritative list of identified defects until resolved in the spec and independently rechecked.
+Status: working decisions and sequencing for the Milestone 0 freeze. `SPEC.md` and the linked contracts are being reconciled through issue #18; the final status and frozen revision identifier are recorded by the integrator. [DESIGN.md](DESIGN.md) and the three proposal files are historical rationale; [REVIEW.md](REVIEW.md) records the independent review findings and follow-up resolutions.
 
-## Project boundary
+## Definition and project boundary
 
-The primary implementation is `drawmeanelephant/boris-blood`. The Zig implementation in `drawmeanelephant/boris` must be able to implement the same complete feature corpus through its own adapter. Existing Boris behavior remains a separate compatibility profile. A missing new front door is integration work, not a Zig Boris bug; file an issue there only for a reproducible breach of an existing documented contract.
+`SPEC.md` and `README.md` carry the authoritative shared definition:
 
-The language and artifacts are portable contracts, not a shared ABI. Do not silently alter the existing Boris graph schema. New body and dependency artifacts need explicit schemas and versions. The existing Zig compiler is an oracle for supported existing inputs; independently reviewed fixture expectations are the referee for new functionality until Zig implements it.
+> **Bloodmark** is a publishing engine. Just as the Markdown engine turns Markdown into HTML, Bloodmark turns Blood-syntax data records (`.bmark`: typed documents, fragments, includes, components) into processed output — HTML pages plus structured targets (body/provenance/dependency/source artifacts). It powers sites on its own; Markdown is a peer front door, not a prerequisite or a conversion step.
 
-## Candidate decisions
+The primary implementation is `drawmeanelephant/boris-blood`. The Zig implementation in `drawmeanelephant/boris` must be able to implement the same complete feature corpus through its own adapter. Existing Boris behavior remains a separate compatibility profile: legacy parity gates existing supported inputs and does not gate new Blood Mark features by conversion or equivalence. A missing new front door is integration work, not a Zig Boris bug; file an issue there only for a reproducible breach of an existing documented contract.
 
-[Source rules](SPEC.md) use syntax-only Blood records, structured inline content and distinct fragment roots. The [publication profile](PUBLICATION-CONTRACT.md) isolates whole-tree discovery, validates needs and assigns routes before rendering. [Portable IR](IR-CONTRACT.md), [recipe mapping](RECIPE-CONTRACT.md) and [rendering](RENDER-CONTRACT.md) define the shared adapter boundary. The older proposal documents record design history. The candidates still need independent review before implementation.
+The language and artifacts are portable contracts, not a shared ABI. Do not silently alter the existing Boris graph schema. New body and dependency artifacts have explicit schemas and versions. The existing Zig compiler is an oracle for supported existing inputs; independently reviewed fixture expectations are the referee for new functionality until Zig implements it.
+
+## Contract decisions
+
+[Source rules](SPEC.md) use syntax-only Blood records, structured inline content and distinct fragment roots. The [publication profile](PUBLICATION-CONTRACT.md) isolates whole-tree discovery, validates needs and assigns routes before rendering. [Portable IR](IR-CONTRACT.md), [recipe mapping](RECIPE-CONTRACT.md) and [rendering](RENDER-CONTRACT.md) define the shared adapter boundary. The older proposal documents record design history. [REVIEW.md](REVIEW.md) tracks the independent review findings and their follow-up evidence.
 
 ## Ordered deliverables
 
@@ -31,7 +35,7 @@ The [structured inspector](host-checks/IMPLEMENTATION.md#single-page-structured-
 
 ## Contract checkpoint
 
-Run [the combined checks](README.md#verify-the-contracts) using `verify.py`. The syntax, upstream Markdown and publication runners can now invoke candidate commands. The combined offline suite exercises the harnesses and proposed expectations. It does not invoke either host.
+Run [the combined checks](README.md#verify-the-contracts) using `verify.py`. The syntax, upstream Markdown and publication runners can now invoke external implementation commands. The combined offline suite exercises the harnesses and pinned fixture expectations. It does not invoke either host.
 
 - **Syntax and Markdown.** 34 parser cases have an [independent audit](parser-contract/review.md). The pinned corpus includes all 652 CommonMark and 23 selected GFM examples. The runners reject nonzero exits including both upstream-disabled task cases.
 - **Portable IR.** [Schema and semantic checks](ir-contract/README.md) cover canonical bytes, pointer coverage, graph endpoints, source registry, repeated include and endnote ordering. [Roundtrip inputs](ir-contract/roundtrip/README.md) exercise CRLF, a multibyte scalar, an escaped newline and merged Text origins across an include. The [Pony case](ir-contract/pony/body.html) fixes footer order after endnotes.
@@ -40,7 +44,7 @@ Run [the combined checks](README.md#verify-the-contracts) using `verify.py`. The
 
 ## Remaining release gates
 
-1. Review and freeze the [candidate baseline](goldens.json) and full source-to-artifact expectations per milestone. Complete diagnostic wording, Markdown serialization, repeated fragment provenance, and recipe integration. The replacement/recovery state machine has an [independent static review](acceptance/RECOVERY-REVIEW.md) whose resolutions passed independent re-check. The first [recovery-only startup fixture pack](acceptance/recovery/README.md) also has independent fixture approval and an implemented, mutation-tested startup runner and comparator. The [clean publication fixture pack](acceptance/recovery/BUILD.md) has independent approval and an active, mutation-tested clean-build runner and comparator. The [pre-commit failure fixture pack](acceptance/recovery/FAILURE.md) has independent approval as a non-active overlay, including the absent-stage cleanup clarification. Next, activate that reviewed manifest and its initial content/artifact trees in the same runner and comparator, then author and independently review the remaining commit/rollback, interruption, invalid-type, and concurrency packs before host capability tests and freezing.
+1. Review and freeze the [candidate baseline](goldens.json) and full source-to-artifact expectations per milestone. Still open: exact content diagnostic message goldens, Markdown serialization, repeated fragment provenance, recipe integration, and the remaining recovery fixture packs. The replacement/recovery state machine has an [independent static review](acceptance/RECOVERY-REVIEW.md) whose resolutions passed independent re-check. The [recovery-only startup fixture pack](acceptance/recovery/README.md), [clean publication fixture pack](acceptance/recovery/BUILD.md) and [pre-commit failure fixture pack](acceptance/recovery/FAILURE.md) each have independent fixture approval and an active, mutation-tested runner and comparator; the existing runner and comparator execute all fourteen reviewed scenarios (8 startup, 2 clean-build, 4 pre-commit failure). Next, author and independently review the remaining commit/rollback, broader cleanup, interruption, invalid-type, and concurrency packs and activate them in the same runner and comparator before host capability tests and freezing.
 2. Verify host invocation, real output trees, screen-reader behavior, toolchain provenance and repeated clean builds. Use the [differential host runner](host-checks/COMPARISON.md) for identical-input comparisons and provenance; no paired new-profile host result is recorded yet. Test the legacy profile separately from new language conformance.
 3. Give a different implementer one bounded Blood milestone after its gates are ready. The syntax adapter is separate from the production CLI. Run both host implementations on identical reviewed inputs before claiming parity.
 
