@@ -1,0 +1,1 @@
+{"blocks":[{"children":[{"kind":"text","text":"Hostile"}],"id":"hostile","kind":"heading","level":1},{"kind":"callout","style":"warning","text":"A & B < C > D","title":"<script>alert(1)</script>"}],"endnotes":[],"format":"bloodmark-body/1","page":"journal/hostile"}

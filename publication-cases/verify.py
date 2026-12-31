@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent
 sys.path.insert(0, str(ROOT.parent / "ir-contract"))
 from check_semantics import canonical_bytes, load_json
-from check_relations import validate_graph
+from check_relations import validate_endnotes, validate_graph
 
 def fail(message): raise ValueError(message)
 def main():
@@ -37,17 +37,22 @@ def main():
             for target in re.findall(r'Include\s*\{\s*path:\s*"([^"]+)"', source_text):
                 if not (case/target).is_file(): fail(f'{case.name}: missing include: {target}')
             for target in re.findall(r'asset:([^"\n]+)', source_text):
-                if not (case/target).is_file(): fail(f'{case.name}: missing asset: {target}')
+                if not (case/target).is_file():
+                    if case.name=='component-missing-asset' and target=='missing.png': continue
+                    fail(f'{case.name}: missing asset: {target}')
+        if case.name=='component-missing-asset' and (case/'missing.png').exists(): fail('component-missing-asset fixture asset must remain absent')
         for source_path in sources:
             for target in re.findall(r'Wiki\s*\{\s*target:\s*"([^"]+)"', source_path.read_text(encoding='utf-8')):
                 if target not in page_ids: fail(f'{case.name}: missing wiki page: {target}')
         expected_path = case/'expected.json'
         case=expected_path.parent; expected=json.loads(expected_path.read_text(encoding='utf-8'))
         diagnostics=expected['diagnostics']
-        allowed={'exit_code','diagnostics','artifacts'} | ({'page_path','page_url','asset_output','asset_url'} if case.name=='route-and-asset-url' else set())
+        allowed={'exit_code','diagnostics','artifacts'} | ({'page_path','page_url','asset_output','asset_url'} if expected.get('exit_code')==0 else set())
         if not {'exit_code','diagnostics'}<=set(expected)<=allowed or not isinstance(diagnostics,list): fail(f'{case.name}: expectation schema')
         if expected['exit_code'] not in (0,1): fail(f'{case.name}: invalid exit code')
-        if bool(diagnostics)!=(expected['exit_code']==1): fail(f'{case.name}: exit code disagrees with diagnostics')
+        if expected['exit_code']==1:
+            if not diagnostics or any(d.get('code','').startswith('W') for d in diagnostics): fail(f'{case.name}: failure diagnostics must be errors')
+        elif any(not d.get('code','').startswith('W') for d in diagnostics): fail(f'{case.name}: success diagnostics must be warnings')
         artifacts=expected.get('artifacts', [])
         if expected['exit_code']==0 and 'artifacts' not in expected: fail(f'{case.name}: success lacks artifact inventory')
         if expected['exit_code']==1 and 'artifacts' in expected: fail(f'{case.name}: failure has success artifacts')
@@ -59,8 +64,15 @@ def main():
             data=path.read_bytes(); value=load_json(data,str(path))
             if data!=canonical_bytes(value): fail(f'{case.name}: noncanonical expected artifact: {name}')
             loaded[name]=value
-        if loaded and set(loaded)!={'dependencies.json','sources.json'}: fail(f'{case.name}: dependency and source expectations must be paired')
-        if loaded:
+        if loaded and set(loaded) not in ({'dependencies.json','sources.json'},{'body.json','dependencies.json','sources.json'}): fail(f'{case.name}: dependency and source expectations must be paired, with optional body')
+        if 'body.json' in loaded:
+            body=loaded['body.json']
+            if (set(body)!={'format','page','blocks','endnotes'} or body.get('format')!='bloodmark-body/1'
+                    or not isinstance(body.get('page'),str) or not body['page']
+                    or not isinstance(body.get('blocks'),list) or not isinstance(body.get('endnotes'),list)):
+                fail(f'{case.name}: invalid body artifact')
+            validate_endnotes(body)
+        if {'dependencies.json','sources.json'}<=set(loaded):
             graph=loaded['dependencies.json']; registry=loaded['sources.json']
             if graph.get('format')!='bloodmark-dependencies/1' or registry.get('format')!='bloodmark-sources/1': fail(f'{case.name}: artifact format')
             validate_graph(graph,registry)
@@ -76,7 +88,8 @@ def main():
             path=Path(d['path'])
             if path.is_absolute() or '..' in path.parts or path.suffix != '.bmark': fail(f'{case.name}: invalid diagnostic path')
             diag_source=(case/path).read_bytes()
-            if not re.fullmatch(r'E[A-Z]+',d['code']) or not isinstance(d['message'],str) or not d['message']: fail(f'{case.name}: invalid diagnostic')
+            if not re.fullmatch(r'[EW][A-Z]+',d['code']) or not isinstance(d['message'],str) or not d['message']: fail(f'{case.name}: invalid diagnostic')
+            if (expected['exit_code']==0) != d['code'].startswith('W'): fail(f'{case.name}: diagnostic severity disagrees with exit code')
             a,b=d['start'],d['end']; text=d['span_text'].encode('utf-8')
             if type(a) is not int or type(b) is not int or not 0<=a<=b<=len(diag_source): fail(f'{case.name}: invalid span')
             if diag_source[a:b]!=text: fail(f'{case.name}: span does not identify span_text')
@@ -91,6 +104,21 @@ def main():
             edge=loaded['dependencies.json']['edges'][0]
             if edge['relation']!='uses_asset' or edge['at']!={'path':'source.bmark','start':183,'end':209}: fail('asset occurrence span')
             if (case/'source.bmark').read_bytes()[183:209]!='"asset:img/a & 雪%20.png"'.encode('utf-8'): fail('asset occurrence bytes')
+        if case.name=='heading-ids':
+            if expected.get('page_path')!='journal/ids/index.html': fail('heading id route expectation')
+            if artifacts!=['body.json','dependencies.json','sources.json']: fail('heading id artifact inventory')
+            ids=[block.get('id') for block in loaded['body.json']['blocks'] if block.get('kind')=='heading']
+            if ids!=['ids','caf-2024','2-fast-2-furious','hello','world','a-b','d'*64]: fail('heading id expectations')
+        if case.name=='external-url-warnings':
+            if expected.get('page_path')!='journal/external/index.html': fail('external warning route expectation')
+            if artifacts!=['dependencies.json','sources.json']: fail('external warning artifact inventory')
+            if ([d['code'] for d in diagnostics]!=['WEXTERNAL','WEXTERNAL']
+                    or [d['message'] for d in diagnostics]!=['external URL is unverified']*2
+                    or [d['span_text'] for d in diagnostics]!=['https://example.com/a','mailto:user@example.com']): fail('external warning expectations')
+        if case.name=='component-hostile-text':
+            if expected.get('page_path')!='journal/hostile/index.html': fail('hostile text route expectation')
+            block=loaded['body.json']['blocks'][1]
+            if block!={'kind':'callout','style':'warning','text':'A & B < C > D','title':'<script>alert(1)</script>'}: fail('hostile text expectation')
     print(f'{len(records)} fixture files pass integrity checks')
 if __name__=='__main__':
     try: main()

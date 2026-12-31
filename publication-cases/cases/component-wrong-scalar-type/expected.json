@@ -1,0 +1,21 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 201,
+      "end": 202,
+      "message": "field \"title\" must be a string",
+      "span_text": "1"
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 282,
+      "end": 289,
+      "message": "field \"decorative\" must be a boolean",
+      "span_text": "\"false\""
+    }
+  ]
+}

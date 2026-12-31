@@ -1,0 +1,21 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 163,
+      "end": 172,
+      "message": "missing field \"items\"",
+      "span_text": "Slider {}"
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 163,
+      "end": 172,
+      "message": "missing field \"label\"",
+      "span_text": "Slider {}"
+    }
+  ]
+}

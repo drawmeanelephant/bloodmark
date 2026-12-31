@@ -1,0 +1,29 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 167,
+      "end": 177,
+      "message": "missing field \"kind\"",
+      "span_text": "Callout {}"
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 167,
+      "end": 177,
+      "message": "missing field \"text\"",
+      "span_text": "Callout {}"
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 167,
+      "end": 177,
+      "message": "missing field \"title\"",
+      "span_text": "Callout {}"
+    }
+  ]
+}

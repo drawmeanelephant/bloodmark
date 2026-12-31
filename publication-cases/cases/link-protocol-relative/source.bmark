@@ -1,0 +1,1 @@
+const DOCUMENT: Document = Document { id: "journal/protocol", title: "Protocol", needs: [], body: [Heading { level: 1, id: "protocol", text: "Protocol" }, Markdown { text: "[bad](//example.com/a)" }] }

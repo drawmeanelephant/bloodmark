@@ -1,0 +1,69 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 197,
+      "end": 199,
+      "message": "Callout title must be nonempty",
+      "span_text": "\"\""
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 207,
+      "end": 212,
+      "message": "Callout text must be nonempty",
+      "span_text": "\"   \""
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 264,
+      "end": 266,
+      "message": "Figure caption must be nonempty",
+      "span_text": "\"\""
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 370,
+      "end": 372,
+      "message": "Comparison caption must be nonempty",
+      "span_text": "\"\""
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 392,
+      "end": 394,
+      "message": "Slider label must be nonempty",
+      "span_text": "\"\""
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 451,
+      "end": 453,
+      "message": "Slide caption must be nonempty",
+      "span_text": "\"\""
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 531,
+      "end": 533,
+      "message": "Quiz question must be nonempty",
+      "span_text": "\"\""
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 560,
+      "end": 562,
+      "message": "Choice text must be nonempty",
+      "span_text": "\"\""
+    }
+  ]
+}

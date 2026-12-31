@@ -1,0 +1,13 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ENEED",
+      "path": "source.bmark",
+      "start": 169,
+      "end": 182,
+      "message": "missing need \"asset:a.png\" required by expanded page",
+      "span_text": "\"asset:a.png\""
+    }
+  ]
+}

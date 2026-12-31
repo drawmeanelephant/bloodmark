@@ -1,0 +1,1 @@
+const DOCUMENT: Document = Document { id: "journal/wrong-array", title: "Wrong", needs: [], body: [Heading { level: 1, id: "wrong-array", text: "Wrong" }, Slider { label: "Gallery", items: "none" }, Quiz { question: "Q", choices: true }] }

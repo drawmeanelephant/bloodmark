@@ -1,0 +1,21 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 185,
+      "end": 224,
+      "message": "Quiz choices must contain 2 through 10 choices",
+      "span_text": "[Choice { text: \"Yes\", correct: true }]"
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 260,
+      "end": 677,
+      "message": "Quiz choices must contain 2 through 10 choices",
+      "span_text": "[Choice { text: \"A\", correct: true }, Choice { text: \"B\", correct: false }, Choice { text: \"C\", correct: false }, Choice { text: \"D\", correct: false }, Choice { text: \"E\", correct: false }, Choice { text: \"F\", correct: false }, Choice { text: \"G\", correct: false }, Choice { text: \"H\", correct: false }, Choice { text: \"I\", correct: false }, Choice { text: \"J\", correct: false }, Choice { text: \"K\", correct: false }]"
+    }
+  ]
+}

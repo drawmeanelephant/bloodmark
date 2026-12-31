@@ -1,0 +1,13 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ELINK",
+      "path": "source.bmark",
+      "start": 167,
+      "end": 195,
+      "message": "local link must not contain a query",
+      "span_text": "page:journal/query?view=full"
+    }
+  ]
+}

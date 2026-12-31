@@ -1,0 +1,21 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 202,
+      "end": 205,
+      "message": "decorative figure requires empty alt",
+      "span_text": "\"A\""
+    },
+    {
+      "code": "ECOMPONENT",
+      "path": "source.bmark",
+      "start": 275,
+      "end": 277,
+      "message": "non-decorative figure requires nonempty alt",
+      "span_text": "\"\""
+    }
+  ]
+}

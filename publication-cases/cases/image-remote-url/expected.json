@@ -1,0 +1,13 @@
+{
+  "exit_code": 1,
+  "diagnostics": [
+    {
+      "code": "ELINK",
+      "path": "source.bmark",
+      "start": 166,
+      "end": 191,
+      "message": "image destination must use asset:",
+      "span_text": "https://example.com/a.png"
+    }
+  ]
+}
