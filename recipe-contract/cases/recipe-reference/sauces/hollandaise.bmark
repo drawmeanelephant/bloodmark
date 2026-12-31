@@ -1,0 +1,8 @@
+const DOCUMENT: Document = Document {
+  id: "sauces/hollandaise",
+  title: "Hollandaise sauce",
+  needs: [],
+  body: [
+    Heading { level: 1, id: "hollandaise-sauce", text: "Hollandaise sauce" },
+  ],
+}

@@ -1,0 +1,9 @@
+const DOCUMENT: Document = Document {
+  id: "repeated",
+  title: "Repeated reference",
+  needs: ["page:sauces/hollandaise"],
+  body: [
+    Heading { level: 1, id: "repeated", text: "Repeated reference" },
+    Recipe { text: "Pour over with @./sauces/hollandaise{150%g} and @./sauces/hollandaise{50%g}.\n" },
+  ],
+}

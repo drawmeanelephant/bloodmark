@@ -1,0 +1,9 @@
+const DOCUMENT: Document = Document {
+  id: "missing-ref",
+  title: "Missing ref",
+  needs: ["page:sauces/missing"],
+  body: [
+    Heading { level: 1, id: "missing-ref", text: "Missing ref" },
+    Recipe { text: "Pour over with @./sauces/missing{150%g}.\n" },
+  ],
+}

@@ -1,0 +1,26 @@
+{
+  "name": "preparation-timer",
+  "kind": "accept",
+  "exit_code": 0,
+  "page": {
+    "id": "prep",
+    "title": "Preparation",
+    "output_path": "prep/index.html",
+    "url": "/prep/"
+  },
+  "recipe": {
+    "text": "Mix @onion{1}(peeled) in #pan for ~{3%minutes}.\n",
+    "literal_span": {
+      "path": "source.bmark",
+      "start": 177,
+      "end": 228,
+      "span_text": "\"Mix @onion{1}(peeled) in #pan for ~{3%minutes}.\\n\""
+    },
+    "adapter_markdown_path": "expected/adapter.md",
+    "facet_path": "expected/facet.json",
+    "node_path": "expected/recipe-node.json",
+    "html_path": "expected/page.html",
+    "recipe_ref_edges": []
+  },
+  "diagnostics": []
+}

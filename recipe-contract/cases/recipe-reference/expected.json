@@ -1,0 +1,49 @@
+{
+  "name": "recipe-reference",
+  "kind": "accept",
+  "exit_code": 0,
+  "page": {
+    "id": "sauce-use",
+    "title": "Sauce use",
+    "output_path": "sauce-use/index.html",
+    "url": "/sauce-use/"
+  },
+  "needs": [
+    "page:sauces/hollandaise"
+  ],
+  "recipe": {
+    "text": "Pour over with @./sauces/hollandaise{150%g}.\n",
+    "literal_span": {
+      "path": "source.bmark",
+      "start": 208,
+      "end": 256,
+      "span_text": "\"Pour over with @./sauces/hollandaise{150%g}.\\n\""
+    },
+    "adapter_markdown_path": "expected/adapter.md",
+    "facet_path": "expected/facet.json",
+    "node_path": "expected/recipe-node.json",
+    "html_path": "expected/page.html",
+    "dependencies_path": "expected/dependencies.json",
+    "sources_path": "expected/sources.json",
+    "recipe_ref_edges": [
+      {
+        "from": {
+          "kind": "page",
+          "id": "sauce-use"
+        },
+        "relation": "recipe_ref",
+        "to": {
+          "kind": "page",
+          "id": "sauces/hollandaise"
+        },
+        "at": {
+          "path": "source.bmark",
+          "start": 208,
+          "end": 256
+        },
+        "include_chain": []
+      }
+    ]
+  },
+  "diagnostics": []
+}

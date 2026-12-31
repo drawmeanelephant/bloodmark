@@ -1,0 +1,30 @@
+{
+  "name": "empty-timer",
+  "kind": "reject",
+  "exit_code": 1,
+  "adapter_invoked": true,
+  "recipe": {
+    "text": "Rest for ~{}.\n",
+    "literal_span": {
+      "path": "source.bmark",
+      "start": 191,
+      "end": 208,
+      "span_text": "\"Rest for ~{}.\\n\""
+    }
+  },
+  "diagnostics": [
+    {
+      "code": "ERECIPE",
+      "path": "source.bmark",
+      "start": 201,
+      "end": 202,
+      "message": "Cooklang timer needs a name or a `{duration}`",
+      "span_text": "~",
+      "origin": "adapter-fatal",
+      "adapter_line": 1,
+      "adapter_column": 10,
+      "decoded_start": 9,
+      "decoded_end": 10
+    }
+  ]
+}

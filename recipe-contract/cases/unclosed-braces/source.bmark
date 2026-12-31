@@ -1,0 +1,9 @@
+const DOCUMENT: Document = Document {
+  id: "unclosed-braces",
+  title: "Unclosed braces",
+  needs: [],
+  body: [
+    Heading { level: 1, id: "unclosed-braces", text: "Unclosed braces" },
+    Recipe { text: "Add @flour{200%g to the bowl.\n" },
+  ],
+}
