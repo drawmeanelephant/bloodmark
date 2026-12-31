@@ -28,6 +28,7 @@ def verify_manifest(root: Path = ROOT) -> list[str]:
         if paths != sorted(set(paths), key=lambda p: p.encode("utf-8")):
             return ["manifest paths are duplicated or not sorted"]
         actual = {p.relative_to(root).as_posix() for p in (root / "cases").rglob("*") if p.is_file()}
+        actual.update(p.relative_to(root).as_posix() for p in (root / "recovery").rglob("*") if p.is_file())
         errors = []
         if set(paths) != actual:
             errors.append("manifest file inventory differs")
@@ -79,6 +80,7 @@ def self_test() -> None:
         base = Path(tmp)
         root = base / "fixtures"
         shutil.copytree(ROOT / "cases", root / "cases")
+        shutil.copytree(ROOT / "recovery", root / "recovery")
         shutil.copy(ROOT / "manifest.json", root / "manifest.json")
         actual = base / "actual"
         for case_id, names in CASE_FILES.items():

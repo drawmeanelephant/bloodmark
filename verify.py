@@ -17,6 +17,7 @@ for command in [
     ("ir-contract/validate.py",),
     ("ir-contract/roundtrip/check.py",),
     ("-m", "unittest", "discover", "-s", "ir-contract"),
+    ("acceptance/recovery_verify.py",),
     ("acceptance/compare.py", "--self-test"),
     ("acceptance/run.py", "--self-test"),
     ("-m", "unittest", "host-checks/test_compare_hosts.py"),
