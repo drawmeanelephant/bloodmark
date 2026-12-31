@@ -66,9 +66,19 @@
       "sha256": "e9cb6f83df9f87992cc890877bcb992fcccef86ebd65fe1c8424a31f678b1a0e"
     },
     {
+      "path": "recovery/FAILURE-REVIEW.md",
+      "size": 3250,
+      "sha256": "ac8c9d9cdfd3ebd53bb63d5109938f03887dfd86c99daaf416149d7b49a0c586"
+    },
+    {
+      "path": "recovery/FAILURE.md",
+      "size": 7266,
+      "sha256": "c5bfda541ec2b76be3feba3e3f40d96bee9886a2a89f9add228e990300c24851"
+    },
+    {
       "path": "recovery/README.md",
-      "size": 10561,
-      "sha256": "e83de0e2b2a93634934ce827127dccaa08fd4805086e2f04dbbd90e45488052e"
+      "size": 11192,
+      "sha256": "0c49ae6e3ce596f33cc34937e0b11926cb6c16ceea0e2fb48f5731f152566fef"
     },
     {
       "path": "recovery/REVIEW.md",
@@ -81,14 +91,19 @@
       "sha256": "e2937298794869de5e4c65ed2d4c2eed0acf7a88264eae2d062f5af2701298b0"
     },
     {
+      "path": "recovery/failure-scenarios.json",
+      "size": 11638,
+      "sha256": "4464879ea83854f89ec912cc35e789e4653bfe5c6f97bfd97d7fc3f2de550067"
+    },
+    {
       "path": "recovery/scenarios.json",
       "size": 11944,
       "sha256": "fe6526d4723ebfa2e15d829a7e982d4d09be8d9f21ea9f45f2b0743570a75939"
     },
     {
       "path": "recovery/schema.json",
-      "size": 3340,
-      "sha256": "c1d939c98a8b7c746b35eba0f053b6f72869a7ebb8e2da33cbb0f20f3caf6f16"
+      "size": 3426,
+      "sha256": "40839583c8a752e4af856af645a828bff56e67642b17e7e63bff3ccd52d5934c"
     }
   ]
 }

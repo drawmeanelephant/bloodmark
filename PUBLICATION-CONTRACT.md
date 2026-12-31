@@ -28,7 +28,7 @@ Recursive stage and backup cleanup must also use no-follow traversal. Before rem
 
 ### Build, commit, and cleanup
 
-After locking and preflight, run the recovery table below. A recovery-only invocation stops after the table and its snapshot barrier; a normal invocation then builds the complete new tree under `S` while leaving `O` untouched. Validation failure is a content failure. Rendering and staging-write failures are host errors with operations `render` and `stage-write`. Any of these failures before the commit point attempts to remove `S` and leave the last good `O` byte-for-byte and path-for-path unchanged.
+After locking and preflight, run the recovery table below. A recovery-only invocation stops after the table and its snapshot barrier; a normal invocation then builds the complete new tree under `S` while leaving `O` untouched. Validation failure is a content failure. Rendering and staging-write failures are host errors with operations `render` and `stage-write`. Any of these failures before the commit point attempts to remove `S` and leave the last good `O` byte-for-byte and path-for-path unchanged. During these mandated pre-commit failure cleanups, an absent `S` is a successful no-op: `stage-cleanup` emits attempt and complete events and preserves the pending content or host outcome. If cleanup otherwise fails, the precedence rule below applies.
 
 Commit in this order:
 
