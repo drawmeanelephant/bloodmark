@@ -39,4 +39,17 @@ python3 acceptance/compare.py --actual /path/to/actual-output
 
 The comparator verifies `manifest.json` first: it covers every fixture file by relative path, byte length and SHA-256, in UTF-8 path order. It then checks the complete case and output inventories and exact file bytes, including status, ordered diagnostics, provenance and the preserved prior tree. Self-tests cover repeated success, changed bytes, missing and extra files, status, a pure diagnostic-order reversal, prior-tree mutation, forbidden publication, and manifest changes. These checks exercise the harness, not a compiler.
 
+## Required replacement and recovery gates
+
+The starter runner does not yet inject commit failures or interruptions. Before issue #3 can close, extend this runner and comparator with fault-injecting adapters for the candidate state machine in `PUBLICATION-CONTRACT.md`; do not create a separate parity system. The required cases are:
+
+- Validation, rendering, and staging-write failures with a seeded last good tree, comparing every original path and byte afterward.
+- Interruption before backup, between backup and install, and after install during backup cleanup, followed by a fresh recovery invocation.
+- Injected install failure with and without a prior tree, plus injected rollback failure followed by recovery.
+- Backup-cleanup failure after the commit point, verifying that the complete new tree is retained and the error is not misreported as a validation failure.
+- First publication with no prior tree, verifying that recovery never promotes a partial stage.
+- Recovery failure, unexpected path types, and concurrent publisher exclusion, verifying fail-closed behavior and that no new build starts.
+
+Each case must check complete file and directory inventories, bytes, exit classification, and output streams. These are proposed acceptance gates, not evidence that the current starter adapter or either compiler already passes them.
+
 SPEC, IR-CONTRACT, and RENDER-CONTRACT remain proposals. Exact diagnostic wording and semantic-error precedence are not frozen; the negative fixture pins one readable message for this starter baseline. The dependency graph contains the page node and no edges. Provenance records every body object and scalar, including the root pointer; arrays have no entries. Authored scalar spans cover their source literals, and synthetic values use their enclosing construct. The source registry is empty.

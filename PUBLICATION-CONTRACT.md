@@ -8,7 +8,34 @@ Select this profile explicitly. Walk the input root once, in ascending unsigned 
 
 Each lowercase `.bmark` under the top-level `includes/` directory must declare a Fragment. All other lowercase `.bmark` files must declare a Document. Reject any lowercase `.md`, `.mdx`, `.textile` or `.cook` source in this profile with EPATH. Other files are inert unless referenced as assets. This keeps the existing whole-tree selectors independent. Parse and schema-check even unused fragments and check their direct needs and include paths. Check heading order, note scope and fragment targets only in expanded pages. Unreachable fragments contribute no graph nodes or edges.
 
-The host adapter supplies frozen bytes and receives the validated body and provenance per page, one dependency graph and source registry per site, and ordered diagnostics. It renders from resolved IR, stages the complete tree, then replaces the last good publication atomically. No fallback to a different profile on rejection. Inspection artifacts do not enter the public tree.
+The host adapter supplies frozen bytes and receives the validated body and provenance per page, one dependency graph and source registry per site, and ordered diagnostics. It renders from resolved IR and stages the complete tree for the candidate replacement/recovery state machine below. No fallback to a different profile on rejection. Inspection artifacts do not enter the public tree.
+
+## Replacement and recovery — candidate
+
+This state machine is a proposal for independent review, not a claim that either host implements it. It covers process interruption, not power-loss durability; file and directory sync requirements remain a host-capability review. Two renames also do not promise continuous availability at the output pathname for concurrent readers.
+
+For output directory `O` named `site`, use sibling paths `S = .site.bloodmark-stage` and `B = .site.bloodmark-backup` in the same parent and filesystem. The output must not be a filesystem root. These names are reserved by this profile and must not hold unrelated content. When present, all three paths must be real directories rather than symlinks, and all must remain outside the input root. A host-owned lock must exclude concurrent publishers for the same `O`; the lock mechanism remains part of the host-capability review.
+
+Before every build, run the recovery table below. If recovery fails, do not start a build. After recovery, build the complete new tree under `S` while leaving `O` untouched. Any validation, rendering, or staging-write failure before the commit point removes `S` and leaves the last good `O` byte-for-byte and path-for-path unchanged.
+
+Commit in this order:
+
+1. If `O` exists, rename it to `B`. If this fails, remove `S` and leave `O` unchanged.
+2. Rename `S` to `O`. This is the commit point. If it fails and no backup exists, remove `S`. If a backup exists, attempt to rename `B` back to `O`, then remove `S` after successful restoration. If restoration fails, leave `B` and `S` in place for the next recovery and report a host invocation error.
+3. Remove `B`. Interruption during recursive cleanup can leave a partial backup, but cannot alter the complete new `O`.
+
+Before the commit point, a host failure produces no new publication tree. After it, the complete new tree is retained; backup-cleanup errors are host invocation errors, not validation failures, and must not trigger a rollback to the old tree. Legacy publication profiles do not use this state machine.
+
+Startup recovery uses only the presence of `O`, `S`, and `B`:
+
+| State at startup | Required recovery |
+|---|---|
+| `B` absent, with any `O` or `S` state | Remove `S` if present and preserve `O`. This discards an uncommitted stage, including during a first publication with no prior `O`. |
+| `B` present and `O` absent | Rename `B` to `O`, then remove `S` if present. This restores the last good tree after interruption before the commit point. |
+| `B` and `O` present, `S` absent | Remove `B` and preserve `O`. The atomic install already committed the complete new tree. |
+| `B`, `O`, and `S` all present | Fail closed for manual inspection. This state is unreachable through the defined commit sequence and must not be cleaned up speculatively. |
+
+A failed recovery leaves the evidence needed for a later retry and prevents a new build. Recovery must not follow symlinks or delete unrelated paths.
 
 ## Routes
 
@@ -31,4 +58,4 @@ Process phases in the following order. Finish the current phase across files, st
 
 Use the original value span including quotes for a structured literal. Point to the later name for duplicate or unknown fields, the enclosing record for missing fields, the opening and closing array delimiters inclusive for an invalid array length, and the triggering directive for an include failure. For Markdown ranges apply the decoded source map. Duplicate source IDs produce ECITATION at the later ID literal in snapshot and source order with message `duplicate source ID`. Missing H1 points to the body array. A mismatched structured H1 points to its text value with the exact message `first heading text must equal the document title`. Include chains remain in provenance and do not change the diagnostic path.
 
-For the conformance adapter use exit 0 on success and 1 on content failure. Serialize diagnostics as a compact UTF-8 JSON array with one final LF, object fields in order `code,path,start,end,message`, escaping strings as in the IR contract. Sort by path bytes, numeric start, code bytes, message bytes, then numeric end. Use root-relative paths. The fixture adapter captures this stream from stderr and keeps stdout empty. Host invocation errors are harness failures. The starter fixture fixes one semantic message. Remaining exact message strings, CLI bindings, host integration of the candidate shell and CSS, and interrupted-publication recovery still require review and tests.
+For the conformance adapter use exit 0 on success and 1 on content failure. Serialize diagnostics as a compact UTF-8 JSON array with one final LF, object fields in order `code,path,start,end,message`, escaping strings as in the IR contract. Sort by path bytes, numeric start, code bytes, message bytes, then numeric end. Use root-relative paths. The fixture adapter captures this stream from stderr and keeps stdout empty. Host invocation errors are harness failures. The starter fixture fixes one semantic message. Remaining exact message strings, CLI bindings, and host integration of the candidate shell and CSS still require review and tests. The candidate replacement/recovery state machine above also requires independent review and interruption tests before it can be frozen.
