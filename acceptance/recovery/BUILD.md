@@ -1,12 +1,12 @@
 # Clean publication fixtures
 
-Status: non-active candidate fixture pack with [independent review approval](BUILD-REVIEW.md) on 2026-12-31. This pack covers only clean first publication and clean replacement through the candidate recovery state machine. It does not cover source rendering semantics, content failures, commit faults, interruption, invalid path types, or concurrent publishers. It is not compiler-conformance evidence and does not freeze the recovery contract.
+Status: active candidate fixture pack with [independent review approval](BUILD-REVIEW.md) on 2026-12-31 and implemented, mutation-tested runner/comparator support. This pack covers only clean first publication and clean replacement through the candidate recovery state machine. It does not cover source rendering semantics, content failures, commit faults, interruption, invalid path types, or concurrent publishers. It is not compiler-conformance evidence and does not freeze the recovery contract.
 
 ## Files and verification
 
 - `build-scenarios.json` contains two hand-authored expectations using the existing `bloodmark-recovery-scenarios/1` format and `schema.json`.
 - `../recovery_build_verify.py` independently derives the initial states, final trees, streams, outcomes, and traces from the clean-build contract. Its mutation tests reject changed trees, traces, outcomes, adapter arguments, initial states, noncanonical encodings, and manifest changes.
-- `scenarios.json` remains the active eight-scenario startup manifest. `build-scenarios.json` is a **non-active candidate overlay**: its bytes are hash-verified, but the existing runner and comparator do not load it as scenario input. The separate implementation slice after fixture approval will load this reviewed file separately in the existing runner and comparator and update their semantic verification and documentation together. Until that activation, this pack provides no executed acceptance coverage.
+- `scenarios.json` and `build-scenarios.json` are separate active manifests. `../recovery_scenarios.py` verifies both, rejects duplicate scenario IDs across packs, and supplies all ten scenarios to the existing runner and comparator. Future reviewed overlays remain non-active until explicitly loaded by that shared path.
 
 After the repository setup, run from the repository root:
 
@@ -14,7 +14,7 @@ After the repository setup, run from the repository root:
 /tmp/bloodmark-checks/bin/python acceptance/recovery_build_verify.py
 ```
 
-The combined `verify.py` suite runs this verifier in addition to the startup verifier and existing harness self-tests.
+The combined `verify.py` suite runs this verifier in addition to the startup verifier and existing harness self-tests. The active runner and comparator now execute and compare both build scenarios. Their self-tests use an independent fake adapter to stage `O1` and perform the commit sequence; mutations must be detected in each build scenario. This establishes harness behavior only, not real rendering or host conformance.
 
 ## Deterministic adapter boundary
 
@@ -62,4 +62,4 @@ Canonical trace object keys are `event`, `operation`, `sequence`; array order re
 | 12–13 | absent | `install-rename [12, 13]` |
 | 14–15 | absent | `backup-cleanup [14, 15]` |
 
-The exact expected trace-file bytes are the canonical serialization of each `trace` array, including one final LF. Before activation or issue #3 closure, the existing runner and comparator must explicitly load this manifest and compare every scenario; overlay presence alone is not coverage. Later failure and interruption packs must extend the manifest, semantic verifier, runner, comparator, and independent review together.
+The exact expected trace-file bytes are the canonical serialization of each `trace` array, including one final LF. The existing runner and comparator explicitly load this manifest and compare every scenario. Issue #3 closure still requires the later packs; failure and interruption packs must extend the manifest, semantic verifier, runner, comparator, and independent review together.

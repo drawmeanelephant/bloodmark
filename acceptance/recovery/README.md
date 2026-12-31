@@ -2,7 +2,7 @@
 
 Status: candidate fixture pack with independent review approval on 2026-12-31. This pack covers only the eight defensive startup-presence states in recovery-only mode. It does not cover content failures, commit faults, interruption, invalid path types, or concurrent publishers. It is not compiler conformance evidence and does not freeze the recovery contract.
 
-A separate [clean publication fixture pack](BUILD.md) with [independent approval](BUILD-REVIEW.md) covers clean first publication and clean replacement. Its build manifest is a **non-active candidate overlay**: it is hash-verified but is not loaded as scenario input by the active runner or comparator. The following implementation slice will load this reviewed file separately in the existing runner and comparator; until that activation, it provides no executed acceptance coverage.
+A separate [clean publication fixture pack](BUILD.md) with [independent approval](BUILD-REVIEW.md) covers clean first publication and clean replacement. Its reviewed build manifest is active: the existing runner and comparator load it separately and execute and compare both scenarios. The execution evidence uses fake adapters, not a real host compiler or renderer.
 
 ## Files and verification
 
@@ -10,7 +10,8 @@ A separate [clean publication fixture pack](BUILD.md) with [independent approval
 - `scenarios.json` contains the eight hand-authored startup expectations.
 - `build-scenarios.json` contains the separate clean-build candidate expectations documented in [BUILD.md](BUILD.md).
 - `../recovery_verify.py` checks canonical bytes, schema structure, typed trees, and expectations derived independently from the startup table. Its mutation tests reject changed trees, traces, outcomes, provenance, and noncanonical encodings.
-- `../recovery_build_verify.py` independently checks the clean-build manifest without changing the active startup runner.
+- `../recovery_build_verify.py` independently checks the clean-build manifest.
+- `../recovery_scenarios.py` loads both active manifests, rejects cross-pack duplicate IDs, and supplies the complete ten-scenario inventory to the runner and comparator.
 
 After the setup in [the repository verification guide](../../README.md#verify-the-contracts), run from the repository root:
 
@@ -18,9 +19,9 @@ After the setup in [the repository verification guide](../../README.md#verify-th
 /tmp/bloodmark-checks/bin/python acceptance/recovery_verify.py
 ```
 
-The existing acceptance runner and comparator now implement this startup pack. The schema has structural places for later build and concurrent steps, but the current semantic verifier accepts only the eight reviewed recovery-only invocations below. Later packs must extend the schema, expectations, verifier, runner, and independent review together before activation. A separate reviewed manifest may stage a pack as a non-active candidate overlay under [the acceptance protocol](../README.md#versioned-scenarios-and-persistent-workspaces); activation must explicitly load that manifest rather than silently skip it.
+The existing acceptance runner and comparator implement this startup pack and the separate clean-build manifest. The startup semantic verifier accepts only the eight reviewed recovery-only invocations below; `../recovery_build_verify.py` independently checks the two clean builds. Later packs must extend the schema, expectations, verifier, runner, and independent review together before activation. A separate reviewed manifest may stage a future pack as a non-active candidate overlay under [the acceptance protocol](../README.md#versioned-scenarios-and-persistent-workspaces); activation must explicitly load that manifest rather than silently skip it.
 
-### Running the startup pack
+### Running the active recovery packs
 
 After the repository setup, run an adapter and then compare its actual output from the repository root:
 
@@ -29,11 +30,11 @@ After the repository setup, run an adapter and then compare its actual output fr
 /tmp/bloodmark-checks/bin/python acceptance/compare.py --recovery-actual /tmp/recovery-actual
 ```
 
-The actual path must be fresh and must not overlap fixture data. Fixtures are verified before output creation or adapter invocation. Each scenario gets a persistent workspace for its ordered steps; this pack has one recovery-only step with empty content and artifact directories. The runner passes the standard adapter arguments plus the recovery mode, scenario and invocation IDs, fault point, and trace-file arguments documented above.
+The actual path must be fresh and must not overlap fixture data. Fixtures are verified before output creation or adapter invocation. Each scenario gets a persistent workspace for its ordered steps. Startup scenarios have one recovery-only step; clean-build scenarios have one build step. All current content and artifact directories start empty. The runner passes the standard adapter arguments, each invocation's pinned adapter arguments, and the recovery mode, scenario and invocation IDs, fault point, and trace-file arguments documented above.
 
-Actual output is stored at `SCENARIO/steps/00-recover/invocation.json`. Each canonical record contains `artifacts`, `content`, `invocation_id`, `logical_outcome`, `raw_exit_code`, `scenario_id`, `stderr_hex`, `stdout_hex`, `trace_hex`, and `trees`. The runner derives the logical outcome from the raw exit status and stderr rather than copying the expectation. `trace_hex` is the exact trace-file byte stream; the comparator independently derives the expected bytes from the canonical `trace` array. Complete actual inventories and every record field are compared, including content, artifacts, and all `O`/`S`/`B` trees.
+Actual output is stored at `SCENARIO/steps/STEP-INVOCATION/invocation.json`, using `00-recover` for startup steps and `00-build` for clean-build steps. Each canonical record contains `artifacts`, `content`, `invocation_id`, `logical_outcome`, `raw_exit_code`, `scenario_id`, `stderr_hex`, `stdout_hex`, `trace_hex`, and `trees`. The runner derives the logical outcome from the raw exit status and stderr rather than copying the expectation. `trace_hex` is the exact trace-file byte stream; the comparator independently derives the expected bytes from the canonical `trace` array. Complete actual inventories and every record field are compared, including content, artifacts, and all `O`/`S`/`B` trees.
 
-`acceptance/run.py --self-test` and `acceptance/compare.py --self-test` exercise both CLIs with an independent fake recovery adapter. Mutations cover trees, streams, traces, outcomes, build events, symlinks, missing traces, timeouts, extra or missing paths, noncanonical records, and invalid fixtures. These are harness tests only: the fake lock and recovery operations are not real host lock, signal, compiler, or conformance evidence.
+`acceptance/run.py --self-test` and `acceptance/compare.py --self-test` exercise both CLIs with an independent fake recovery/build adapter and all ten active scenarios. Mutations cover trees, streams, traces, outcomes, build events, symlinks, missing traces, timeouts, extra or missing paths, noncanonical records, and invalid fixtures in either manifest. The runner tests require tree, stream, trace, status, artifact, and symlink mutations to be detected in each clean-build scenario. These are harness tests only: the fake lock, recovery, build, and render operations are not real host lock, signal, compiler, renderer, or conformance evidence.
 
 ## Canonical encoding and traces
 
@@ -41,7 +42,7 @@ All scenario JSON files use the IR canonical serialization: UTF-8, object keys s
 
 The earlier protocol prose listed trace object fields as `sequence`, `event`, `operation`. That order conflicts with canonical key sorting. The corrected canonical field order is **`event`, `operation`, `sequence`**. Array order, not object-key order, records chronology. This clarification is part of the fixture review.
 
-Each expectation's `trace` array is a canonical JSON value. Its exact expected trace-file bytes are `canonical_bytes(trace)`, including the final LF, so the array pins the bytes without a duplicate hex copy. Sequence numbers are consecutive from zero. Every trace in this pack begins with attempt/complete events for `lock-acquire` and `path-preflight`. Successful recovery appends `recovery-complete` with a null operation. No trace contains `build-started`.
+Each expectation's `trace` array is a canonical JSON value. Its exact expected trace-file bytes are `canonical_bytes(trace)`, including the final LF, so the array pins the bytes without a duplicate hex copy. Sequence numbers are consecutive from zero. Every startup trace begins with attempt/complete events for `lock-acquire` and `path-preflight`. Successful startup recovery appends `recovery-complete` with a null operation, and no startup trace contains `build-started`. Clean-build traces are pinned separately in [BUILD.md](BUILD.md).
 
 ## Typed trees
 
@@ -56,19 +57,19 @@ Each expectation's `trace` array is a canonical JSON value. Its exact expected t
 
 Every descendant entry also has a root-relative `path`. Paths are unique and sorted by unsigned UTF-8 bytes. Parent directories are explicit, nested entries do not have their own `entries` arrays, and no entry may descend from a non-directory. Top-level nodes do not have `path`; descendant entries do. The semantic verifier enforces these rules and the exact allowed fields for each type.
 
-`expectation.content` and `expectation.artifacts` use the same node format. This recovery-only pack supplies empty content and artifact directories and expects both to remain empty. Together with the absence of `build-started`, this checks that recovery did not start a build or emit artifacts.
+`expectation.content` and `expectation.artifacts` use the same node format. The startup recovery-only pack supplies empty content and artifact directories and expects both to remain empty. Together with the absence of `build-started`, this checks that startup recovery did not start a build or emit artifacts. The clean-build pack also pins empty content and artifacts, as documented in [BUILD.md](BUILD.md).
 
 ## Scenario and invocation fields
 
-Each scenario has `id`, `initial`, `steps`, and, whenever initial `B` is present, `backup_provenance: "complete-protocol-backup"`. That value is an explicit fixture attestation, not proof derived from presence alone. Every `B0` below is byte-identical to `O0` and represents the complete backup produced by the protocol's `backup-rename` operation.
+Each startup scenario has `id`, `initial`, `steps`, and, whenever initial `B` is present, `backup_provenance: "complete-protocol-backup"`. That value is an explicit fixture attestation, not proof derived from presence alone. Every `B0` in the startup table is byte-identical to `O0` and represents the complete backup produced by the protocol's `backup-rename` operation.
 
-This pack has one step per scenario:
+Each startup scenario has one step:
 
 ```json
 {"type":"invocation","invocation":{"adapter_args":[],"expected":{},"fault_point":"none","id":"recover","mode":"recover"}}
 ```
 
-`adapter_args` is empty. Later packs must pin any additional adapter arguments explicitly. `expected` contains `artifacts`, `content`, `logical_outcome`, `raw_exit_code`, `stderr_hex`, `stdout_hex`, `trace`, and `trees`. Raw exit status is compared for these portable exit-0 and exit-2 cases. The all-present error's stderr is exactly:
+Startup `adapter_args` is empty. The clean-build pack pins `--fixture-stage O1`; later packs must pin any additional adapter arguments explicitly. `expected` contains `artifacts`, `content`, `logical_outcome`, `raw_exit_code`, `stderr_hex`, `stdout_hex`, `trace`, and `trees`. Raw exit status is compared for these portable exit-0 and exit-2 cases. The startup all-present error's stderr is exactly:
 
 ```json
 {"kind":"recovery-error","operation":"unexpected-state","message":"recovery operation failed: unexpected-state"}

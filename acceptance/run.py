@@ -12,6 +12,7 @@ import tempfile
 from pathlib import Path
 
 import compare
+import recovery_scenarios
 import recovery_tree
 import recovery_verify
 
@@ -145,7 +146,7 @@ def run_recovery(command: list[str], actual: Path, root: Path = ROOT,
     if errors:
         return errors
     try:
-        _, document = recovery_verify.load_fixtures(root)
+        scenarios = recovery_scenarios.load_scenarios(root)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return [f"invalid recovery fixtures: {exc}"]
     if not command:
@@ -161,7 +162,7 @@ def run_recovery(command: list[str], actual: Path, root: Path = ROOT,
         actual.mkdir(parents=True, exist_ok=False)
     except OSError as exc:
         return [f"could not create actual output directory: {exc}"]
-    for scenario in document["scenarios"]:
+    for scenario in scenarios:
         scenario_id = scenario["id"]
         with tempfile.TemporaryDirectory(prefix=f"bloodmark-recovery-{scenario_id}-") as temp:
             work = Path(temp)
@@ -251,6 +252,7 @@ p.add_argument("--scenario-id", required=True)
 p.add_argument("--invocation-id", required=True)
 p.add_argument("--fault-point", required=True)
 p.add_argument("--trace-file", required=True)
+p.add_argument("--fixture-stage", choices=["O1"])
 p.add_argument("--mutate", default="")
 a=p.parse_args()
 O=pathlib.Path(a.publication_dir)
@@ -271,6 +273,12 @@ def present(path):
   return False
 def operation(name,action):
  emit("operation-attempt",name); action(); emit("operation-complete",name)
+def write_new_stage():
+ S.mkdir()
+ (S/"empty-new").mkdir()
+ (S/"nested").mkdir()
+ (S/"nested"/"new.bin").write_bytes(bytes.fromhex("fe00ff"))
+ (S/"new.txt").write_bytes(b"new output\\n")
 operation("lock-acquire",lambda:None)
 emit("operation-attempt","path-preflight")
 invalid=None
@@ -296,6 +304,17 @@ else:
  code=2; kind="recovery-error"; failure="unexpected-state"
 if code==0:
  emit("recovery-complete",None)
+ if a.recovery_mode=="build":
+  if a.fixture_stage!="O1":
+   raise ValueError("build requires --fixture-stage O1")
+  emit("build-started",None)
+  operation("render",lambda:None)
+  operation("stage-write",write_new_stage)
+  if present(O):
+   operation("backup-rename",lambda:os.rename(O,B))
+  operation("install-rename",lambda:os.rename(S,O))
+  if present(B):
+   operation("backup-cleanup",lambda:shutil.rmtree(B))
 if a.mutate=="tree":
  if present(O) and O.is_dir():
   (O/"mutant").write_bytes(b"mutant")
@@ -307,6 +326,8 @@ elif a.mutate=="trace":
  emit("build-started",None)
 elif a.mutate=="build":
  emit("build-started",None); (artifacts/"noise").write_bytes(b"noise")
+elif a.mutate=="stderr" and code==0:
+ sys.stderr.buffer.write(b"noise\\n")
 elif a.mutate=="symlink":
  target=O.parent/"target"
  if present(O): os.rename(O,target)
@@ -357,6 +378,9 @@ sys.exit(code)
             assert not errors, (mode, errors)
             comparison = compare.compare_recovery(mutated)
             assert any(expected in error for error in comparison), (mode, comparison)
+            for scenario_id in ("build-00-first-publication", "build-01-replacement"):
+                assert any(error.startswith(scenario_id + ":") and expected in error
+                           for error in comparison), (mode, scenario_id, comparison)
         for mode, expected in (("missing-trace", "trace file"), ("timeout", "timed out")):
             errors = run_recovery([*command, "--mutate", mode], base / f"actual-{mode}",
                                   timeout=0.2 if mode == "timeout" else 10)
@@ -368,15 +392,16 @@ sys.exit(code)
         existing.mkdir()
         assert run_recovery([sys.executable, str(marker_adapter)], existing)
         assert not marker.exists()
-        fixture_copy = base / "fixture-copy"
-        shutil.copytree(ROOT / "cases", fixture_copy / "cases")
-        shutil.copytree(ROOT / "recovery", fixture_copy / "recovery")
-        shutil.copyfile(ROOT / "manifest.json", fixture_copy / "manifest.json")
-        scenarios = fixture_copy / "recovery" / "scenarios.json"
-        scenarios.write_bytes(scenarios.read_bytes() + b" ")
-        invalid_actual = base / "invalid-recovery"
-        assert run_recovery([sys.executable, str(marker_adapter)], invalid_actual, fixture_copy)
-        assert not marker.exists() and not invalid_actual.exists()
+        for fixture_name in ("scenarios.json", "build-scenarios.json"):
+            fixture_copy = base / f"fixture-copy-{fixture_name}"
+            shutil.copytree(ROOT / "cases", fixture_copy / "cases")
+            shutil.copytree(ROOT / "recovery", fixture_copy / "recovery")
+            shutil.copyfile(ROOT / "manifest.json", fixture_copy / "manifest.json")
+            target = fixture_copy / "recovery" / fixture_name
+            target.write_bytes(target.read_bytes() + b" ")
+            invalid_actual = base / f"invalid-{fixture_name}"
+            assert run_recovery([sys.executable, str(marker_adapter)], invalid_actual, fixture_copy)
+            assert not marker.exists() and not invalid_actual.exists()
     print("recovery subprocess runner self-tests passed")
 
 

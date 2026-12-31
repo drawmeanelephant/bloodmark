@@ -9,6 +9,7 @@ import shutil
 import tempfile
 from pathlib import Path
 
+import recovery_scenarios
 import recovery_tree
 import recovery_verify
 
@@ -103,8 +104,7 @@ def compare_recovery(actual: Path, root: Path = ROOT) -> list[str]:
     if errors:
         return errors
     try:
-        _, document = recovery_verify.load_fixtures(root)
-        scenarios = document["scenarios"]
+        scenarios = recovery_scenarios.load_scenarios(root)
     except (OSError, ValueError, KeyError, TypeError) as exc:
         return [f"invalid recovery fixtures: {exc}"]
     if actual.is_symlink() or not actual.is_dir():
@@ -217,7 +217,7 @@ def self_test() -> None:
 
 
 def recovery_self_test() -> None:
-    _, document = recovery_verify.load_fixtures()
+    document = {"scenarios": recovery_scenarios.load_scenarios()}
     with tempfile.TemporaryDirectory() as temp:
         base = Path(temp)
         actual = base / "actual"
@@ -245,6 +245,24 @@ def recovery_self_test() -> None:
         path.write_bytes(json.dumps(json.loads(original), indent=2).encode() + b"\n")
         assert any("noncanonical" in error for error in compare_recovery(actual))
         path.write_bytes(original)
+        build_scenario = next(item for item in document["scenarios"]
+                              if item["id"] == "build-00-first-publication")
+        build_invocation = build_scenario["steps"][0]["invocation"]
+        build_path = recovery_invocation_path(actual, build_scenario, 0, build_invocation)
+        build_original = build_path.read_bytes()
+
+        def mutate_build(change, expected: str) -> None:
+            value = json.loads(build_original)
+            change(value)
+            build_path.write_bytes(recovery_verify.canonical_bytes(value))
+            errors = compare_recovery(actual)
+            assert any(error.startswith(build_scenario["id"] + ":") and expected in error
+                       for error in errors), (expected, errors)
+            build_path.write_bytes(build_original)
+
+        mutate_build(lambda value: value.update(invocation_id="changed"), "invocation_id differs")
+        mutate_build(lambda value: value["content"].update(entries=[{"path": "mutant", "type": "directory"}]), "content differs")
+        mutate_build(lambda value: value["trees"]["O"]["entries"][-1].update(bytes_hex="00"), "trees differs")
         extra = actual / "extra"
         extra.write_bytes(b"extra")
         assert any("inventory differs" in error for error in compare_recovery(actual))
