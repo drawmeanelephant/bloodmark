@@ -263,6 +263,53 @@ def recovery_self_test() -> None:
         mutate_build(lambda value: value.update(invocation_id="changed"), "invocation_id differs")
         mutate_build(lambda value: value["content"].update(entries=[{"path": "mutant", "type": "directory"}]), "content differs")
         mutate_build(lambda value: value["trees"]["O"]["entries"][-1].update(bytes_hex="00"), "trees differs")
+
+        def mutate_scenario(scenario_id: str, change, expected: str) -> None:
+            named = next(item for item in document["scenarios"] if item["id"] == scenario_id)
+            named_invocation = named["steps"][0]["invocation"]
+            named_path = recovery_invocation_path(actual, named, 0, named_invocation)
+            saved = named_path.read_bytes()
+            value = json.loads(saved)
+            change(value)
+            named_path.write_bytes(recovery_verify.canonical_bytes(value))
+            errors = compare_recovery(actual)
+            assert any(error.startswith(scenario_id + ":") and expected in error
+                       for error in errors), (scenario_id, expected, errors)
+            named_path.write_bytes(saved)
+
+        mutate_scenario("build-02-validation-failure",
+                        lambda value: value["content"].update(entries=[{"path": "mutant", "type": "directory"}]),
+                        "content differs")
+        mutate_scenario("build-02-validation-failure",
+                        lambda value: value["artifacts"].update(entries=[{"path": "mutant", "type": "directory"}]),
+                        "artifacts differs")
+        mutate_scenario("build-02-validation-failure",
+                        lambda value: value.update(stderr_hex="00"),
+                        "stderr_hex differs")
+        mutate_scenario("build-03-render-failure",
+                        lambda value: value.update(logical_outcome="success"),
+                        "logical_outcome differs")
+        mutate_scenario("build-04-stage-write-failure",
+                        lambda value: value["trees"]["O"]["entries"][-1].update(bytes_hex="00"),
+                        "trees differs")
+        mutate_scenario("build-05-first-partial-stage",
+                        lambda value: value["trees"]["S"]["entries"][1].update(bytes_hex="00"),
+                        "trees differs")
+        mutate_scenario("build-05-first-partial-stage",
+                        lambda value: value["trees"]["S"]["entries"].append({"path": "empty-new", "type": "directory"}),
+                        "trees differs")
+        mutate_scenario("build-05-first-partial-stage",
+                        lambda value: value["trees"].update(O=recovery_tree.empty_directory()),
+                        "trees differs")
+        mutate_scenario("build-05-first-partial-stage",
+                        lambda value: value.update(trace_hex="00"),
+                        "trace_hex differs")
+        mutate_scenario("build-05-first-partial-stage",
+                        lambda value: value.update(invocation_id="changed"),
+                        "invocation_id differs")
+        mutate_scenario("build-05-first-partial-stage",
+                        lambda value: value.update(scenario_id="changed"),
+                        "scenario_id differs")
         extra = actual / "extra"
         extra.write_bytes(b"extra")
         assert any("inventory differs" in error for error in compare_recovery(actual))
